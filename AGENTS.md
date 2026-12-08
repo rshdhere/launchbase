@@ -4,6 +4,8 @@ At session start, follow the [project kickoff workflow](.agents/workflows/projec
 
 Every coding agent must follow [.agents/rules/coding.md](.agents/rules/coding.md). Write the smallest clear change that completes the task. Use descriptive names and short functions, explain non-obvious decisions, and return meaningful HTTP status codes with clear client-facing errors.
 
+All agents must use the `.yaml` extension for project-owned YAML files, including GitHub workflows and composite action metadata. When editing an existing `.yml` file, rename it to `.yaml` and update its references in the same change.
+
 For changes under `apps/api/`, follow the matching [API folder rules](.agents/rules/api/README.md). Before changing an endpoint, follow its caller through the router, handler, service, and any persistence or external integration it uses. Use the [feature module guide](apps/api/src/modules/README.md) to decide where the change belongs. At review time, check the diff against the applicable folder rules and verify the affected request path. For new or changed API contracts, follow the [protocol-selection rules](.agents/rules/architecture.md) and [contract guide](contracts/README.md).
 
 For task graphs, builds, caching, environment variables, and CI changes, follow the [Turborepo rules](.agents/rules/turborepo.md).

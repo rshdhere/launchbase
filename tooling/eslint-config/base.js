@@ -1,8 +1,8 @@
-import babelParser from "@babel/eslint-parser";
 import js from "@eslint/js";
-import eslintConfigPrettier from "eslint-config-prettier";
 import turboPlugin from "eslint-plugin-turbo";
+import babelParser from "@babel/eslint-parser";
 import onlyWarn from "eslint-plugin-only-warn";
+import eslintConfigPrettier from "eslint-config-prettier";
 
 /**
  * A shared ESLint configuration for the repository.
