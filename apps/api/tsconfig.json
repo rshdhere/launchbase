@@ -1,5 +1,12 @@
 {
   "extends": "../../tooling/typescript-config/base.json",
-  "compilerOptions": { "noEmit": true, "allowImportingTsExtensions": true },
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "@/drizzle/*": ["./drizzle/*"]
+    }
+  },
   "include": ["src", "drizzle"]
 }

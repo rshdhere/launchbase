@@ -1,3 +1,5 @@
 # Feature modules
 
-Create one directory per feature. For example, a reviews module would keep its HTTP handlers in `reviews/reviews.routes.ts` and its business logic in `reviews/reviews.service.ts`. Add modules as the application needs them.
+Keep each API feature in `src/modules/<feature>/`. Define its Express routes in `<feature>.routes.ts` and its application logic or service integrations in `<feature>.service.ts`. Mount the feature router in `src/app.ts`.
+
+The auth module follows this layout. `auth/auth.routes.ts` mounts Better Auth at `/api/auth/*`, and `auth/auth.service.ts` configures sessions, database access, and email verification.

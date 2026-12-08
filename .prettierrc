@@ -1,4 +1,8 @@
 {
+  "plugins": ["@trivago/prettier-plugin-sort-imports"],
+  "importOrder": [".*"],
+  "importOrderSortByLength": "asc",
+  "importOrderSideEffects": false,
   "tabWidth": 2,
   "useTabs": false,
   "semi": true,

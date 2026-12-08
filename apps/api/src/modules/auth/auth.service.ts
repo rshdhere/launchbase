@@ -1,0 +1,28 @@
+import { Resend } from "resend";
+import { env } from "@/config/env.ts";
+import { betterAuth } from "better-auth";
+import { db } from "@/drizzle/src/client.ts";
+import * as schema from "@/drizzle/schema/auth.ts";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+
+const resend = new Resend(env.RESEND_API_KEY);
+export const auth = betterAuth({
+  baseURL: env.BETTER_AUTH_URL,
+  secret: env.BETTER_AUTH_SECRET,
+  database: drizzleAdapter(db, { provider: "pg", schema, transaction: true }),
+  emailAndPassword: { enabled: true, requireEmailVerification: true },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    async sendVerificationEmail({ user, url }) {
+      const { error } = await resend.emails.send({
+        from: env.RESEND_FROM_EMAIL,
+        to: user.email,
+        subject: "Verify your email address",
+        text: `Confirm your email address to finish creating your account:\n\n${url}\n\nIf you didn't sign up, you can ignore this email.`,
+      });
+      if (error)
+        throw new Error("Resend could not deliver the verification email.");
+    },
+  },
+});
