@@ -1,6 +1,6 @@
 # API request telemetry
 
-Set `OTEL_EXPORTER_OTLP_ENDPOINT` in the Express environment to the base URL of a reachable OTLP/HTTP Collector, for example `http://localhost:4318`, and restart the API. Leaving it empty disables export. The service name is `high-level-api`. Only the Express process reports the request, including requests forwarded by the web proxy.
+Set `OTEL_EXPORTER_OTLP_ENDPOINT` in the Express environment to the base URL of a reachable OTLP/HTTP Collector, for example `http://localhost:4318`, and restart the API. Leaving it empty disables export. The service name is `launchbase-api`. Only the Express process reports the request, including requests forwarded by the web proxy.
 
 See the [Express SDK settings](opentelemetry/sdk/README.md) for a local exporter profile and an end-to-end check.
 
@@ -16,10 +16,10 @@ Use the Collector Contrib distribution with [config.yaml](opentelemetry/collecto
 
 | Backend                                      | Startup and Collector destination                                                                                                                                                                                           | Check an API request                                                                                                                              |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Loki 3 config](logs/loki/config.yaml)       | Start Loki with `-config.file=<mounted-config>`, mount a writable volume at `/var/lib/loki`, and set `LOKI_OTLP_ENDPOINT=http://loki:3100/otlp`. This profile uses single-tenant mode and accepts OTLP structured metadata. | In Grafana Explore, query `{service_name="high-level-api"} \| http_route="/login"` after a login request.                                         |
-| [Jaeger 2 config](traces/jaeger/config.yaml) | Start Jaeger with `--config=<mounted-config>` and set `JAEGER_OTLP_ENDPOINT=http://jaeger:4318`. In-memory storage retains up to 5,000 traces and resets on restart.                                                        | In the Jaeger UI on port 16686, select service `high-level-api` and operation `POST /login`. Use the trace ID to find the corresponding Loki log. |
+| [Loki 3 config](logs/loki/config.yaml)       | Start Loki with `-config.file=<mounted-config>`, mount a writable volume at `/var/lib/loki`, and set `LOKI_OTLP_ENDPOINT=http://loki:3100/otlp`. This profile uses single-tenant mode and accepts OTLP structured metadata. | In Grafana Explore, query `{service_name="launchbase-api"} \| http_route="/login"` after a login request.                                         |
+| [Jaeger 2 config](traces/jaeger/config.yaml) | Start Jaeger with `--config=<mounted-config>` and set `JAEGER_OTLP_ENDPOINT=http://jaeger:4318`. In-memory storage retains up to 5,000 traces and resets on restart.                                                        | In the Jaeger UI on port 16686, select service `launchbase-api` and operation `POST /login`. Use the trace ID to find the corresponding Loki log. |
 
-Start Prometheus with `--config.file=<mounted-scrape.yaml>` using the [starter config](metrics/prometheus/scrape.yaml), or copy its job into an existing `scrape_configs` list. The job scrapes the Collector every 15 seconds. Adjust the hostname for your network and keep the job name used by Grafana. In Prometheus, check that `up{job="high-level-api"}` returns 1. Send API traffic and check that `http_server_request_duration_seconds_count` appears after a metric export and scrape. Import the [Grafana dashboard](dashboards/grafana/http.json) and select that Prometheus data source. Use Jaeger to inspect a request span and Loki to find its completion log by trace ID.
+Start Prometheus with `--config.file=<mounted-scrape.yaml>` using the [starter config](metrics/prometheus/scrape.yaml), or copy its job into an existing `scrape_configs` list. The job scrapes the Collector every 15 seconds. Adjust the hostname for your network and keep the job name used by Grafana. In Prometheus, check that `up{job="launchbase-api"}` returns 1. Send API traffic and check that `http_server_request_duration_seconds_count` appears after a metric export and scrape. Import the [Grafana dashboard](dashboards/grafana/http.json) and select that Prometheus data source. Use Jaeger to inspect a request span and Loki to find its completion log by trace ID.
 
 For Datadog or New Relic, load the corresponding additional Collector config from `opentelemetry/collector/` after the base config using a second `--config` argument. Set the referenced credentials in the Collector environment. Use the endpoint for your New Relic region or your Datadog site. Each overlay adds that vendor to all three pipelines. To enable both together, merge their exporters into each pipeline list. Production deployment and credentials belong in the infrastructure repository.
 
@@ -30,7 +30,7 @@ For New Relic, use the numeric account ID shown in your New Relic account settin
 ```sh
 jq --argjson id "${NEW_RELIC_ACCOUNT_ID:?Set the receiving New Relic account ID}" \
   '(.pages[].widgets[].rawConfiguration.nrqlQueries[]).accountId = $id' \
-  observability/dashboards/newrelic/http.json > /tmp/high-level-newrelic.json
+  observability/dashboards/newrelic/http.json > /tmp/launchbase-newrelic.json
 ```
 
 All three dashboards show request rate, HTTP 5xx rate and p95 duration by route. An early disconnect contributes to volume and latency and has no HTTP status.
@@ -38,3 +38,9 @@ All three dashboards show request rate, HTTP 5xx rate and p95 duration by route.
 After a route change, send a representative successful and failed request and check the route label, status, histogram count and trace/log correlation. Verify that dynamic path segments and sensitive inputs never become labels.
 
 OAuth starts use the route label `/api/auth/sign-in/social`. Google and GitHub callbacks share `/api/auth/callback/:id`. Inspect request counts by route and status. Keep callback query parameters out of spans and logs.
+
+## Go API v2
+
+Requests to `http://localhost:3000/api/v2/status` pass through the gateway to Echo. The Go SDK emits OTLP/HTTP traces, a seconds-based HTTP duration histogram, and one completion log per request to the same Collector as Express. In the Grafana HTTP dashboard select `launchbase-api-v2` under **API service**. In Jaeger select the same service. In Loki use `{service_name="launchbase-api-v2"}` and inspect the trace ID. Application log messages and severity also reach Loki through the Collector. Request-scoped log entries carry the active trace context. The dev stack only needs its configured OTLP endpoint.
+
+For a local check, request the status endpoint and a missing path under `/api/v2/`. Expect 200 when PostgreSQL and Redis are available and 404 for the missing path. After export and scrape, query `http_server_request_duration_seconds_count{job="launchbase-api-v2"}` in Prometheus. The status route and the unmatched route should appear separately.

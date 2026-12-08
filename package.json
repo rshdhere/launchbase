@@ -1,5 +1,5 @@
 {
-  "name": "yelp",
+  "name": "launchbase",
   "private": true,
   "scripts": {
     "build": "turbo run build",

@@ -32,3 +32,6 @@
 **/*-debug.log*
 **/yarn-error.log*
 **/.DS_Store
+
+# Built independently from the Go module.
+apps/api/v2

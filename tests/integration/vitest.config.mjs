@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 const api = (path) =>
-  fileURLToPath(new URL("../../apps/api/" + path, import.meta.url));
+  fileURLToPath(new URL("../../apps/api/v1/" + path, import.meta.url));
 
 export default defineConfig({
   resolve: { alias: { "@/drizzle": api("drizzle"), "@": api("src") } },

@@ -12,8 +12,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Account | High Level",
-  description: "Manage your High Level account.",
+  title: "Account | Launchbase",
+  description: "Manage your Launchbase account.",
 };
 
 export default function RootLayout({

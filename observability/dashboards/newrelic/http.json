@@ -1,5 +1,5 @@
 {
-  "name": "High Level API",
+  "name": "Launchbase API",
   "permissions": "PRIVATE",
   "pages": [
     {
@@ -19,7 +19,7 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT count(http.server.request.duration) WHERE service.name = 'high-level-api'"
+                "query": "FROM Metric SELECT count(http.server.request.duration) WHERE service.name = 'launchbase-api'"
               }
             ]
           }
@@ -38,7 +38,7 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT count(http.server.request.duration) WHERE service.name = 'high-level-api' AND numeric(http.response.status_code) >= 500 AND numeric(http.response.status_code) < 600"
+                "query": "FROM Metric SELECT count(http.server.request.duration) WHERE service.name = 'launchbase-api' AND numeric(http.response.status_code) >= 500 AND numeric(http.response.status_code) < 600"
               }
             ]
           }
@@ -57,7 +57,7 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT percentile(http.server.request.duration, 95) WHERE service.name = 'high-level-api'"
+                "query": "FROM Metric SELECT percentile(http.server.request.duration, 95) WHERE service.name = 'launchbase-api'"
               }
             ]
           }
@@ -76,7 +76,7 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT rate(count(http.server.request.duration), 1 second) WHERE service.name = 'high-level-api' FACET http.route TIMESERIES"
+                "query": "FROM Metric SELECT rate(count(http.server.request.duration), 1 second) WHERE service.name = 'launchbase-api' FACET http.route TIMESERIES"
               }
             ]
           }
@@ -95,7 +95,7 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT rate(count(http.server.request.duration), 1 second) WHERE service.name = 'high-level-api' AND numeric(http.response.status_code) >= 500 AND numeric(http.response.status_code) < 600 FACET http.route TIMESERIES"
+                "query": "FROM Metric SELECT rate(count(http.server.request.duration), 1 second) WHERE service.name = 'launchbase-api' AND numeric(http.response.status_code) >= 500 AND numeric(http.response.status_code) < 600 FACET http.route TIMESERIES"
               }
             ]
           }
@@ -114,7 +114,7 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT percentile(http.server.request.duration, 95) WHERE service.name = 'high-level-api' FACET http.route TIMESERIES"
+                "query": "FROM Metric SELECT percentile(http.server.request.duration, 95) WHERE service.name = 'launchbase-api' FACET http.route TIMESERIES"
               }
             ]
           }

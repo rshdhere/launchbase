@@ -1,4 +1,4 @@
-# Architecture
+# Launchbase
 
 ## Compose development stack
 
@@ -24,7 +24,7 @@ Next.js Fast Refresh picks up edits to the web and docs pages, styles, and share
 | OpenAPI YAML          | http://localhost:3000/swagger/openapi.yaml             |
 | Express API           | http://localhost:4000                                  |
 | Docs app              | http://localhost:3002                                  |
-| Grafana API dashboard | http://localhost:3003/d/high-level-http/high-level-api |
+| Grafana API dashboard | http://localhost:3003/d/launchbase-http/launchbase-api |
 | Prometheus targets    | http://localhost:9090/targets                          |
 | Jaeger                | http://localhost:16686                                 |
 
@@ -37,3 +37,5 @@ Stop with `docker compose down`. PostgreSQL, Prometheus and Grafana use named vo
 See the [API authentication guide](apps/api/README.md#google-and-github-sign-in) to enable Google and GitHub sign-in.
 
 See the [test suites](tests/README.md) for integration, browser, and benchmark commands.
+
+The TypeScript API lives in `apps/api/v1` and retains its existing auth URLs. The Go service in `apps/api/v2` exposes [dependency health](http://localhost:3000/api/v2/status) and [API docs](http://localhost:3000/api/v2/docs). Compose supplies PostgreSQL, a dedicated Redis instance, and the shared OpenTelemetry Collector. See the [observability guide](observability/README.md#go-api-v2).

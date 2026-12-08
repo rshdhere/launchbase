@@ -1,5 +1,10 @@
 scrape_configs:
-  - job_name: high-level-api
+  - job_name: launchbase-api
     scrape_interval: 15s
     static_configs:
       - targets: ["otel-collector:8889"]
+    metric_relabel_configs:
+      - source_labels: [exported_job]
+        regex: launchbase-api-v2
+        target_label: job
+        replacement: launchbase-api-v2

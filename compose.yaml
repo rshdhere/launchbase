@@ -1,4 +1,4 @@
-name: high-level
+name: launchbase
 
 x-app: &app
   build:
@@ -19,13 +19,13 @@ services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_DB: high_level
-      POSTGRES_USER: high_level
+      POSTGRES_DB: launchbase
+      POSTGRES_USER: launchbase
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a URL-safe development database password}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "high_level", "-d", "high_level"]
+      test: ["CMD", "pg_isready", "-U", "launchbase", "-d", "launchbase"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -34,7 +34,7 @@ services:
     <<: *app
     command: pnpm --filter @repo/api db:migrate
     environment:
-      DATABASE_URL: &database postgres://high_level:${POSTGRES_PASSWORD}@postgres:5432/high_level
+      DATABASE_URL: &database postgres://launchbase:${POSTGRES_PASSWORD}@postgres:5432/launchbase
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -43,7 +43,7 @@ services:
     develop: *develop
     command: pnpm --filter @repo/api dev
     volumes:
-      - ./apps/api/src:/workspace/apps/api/src:ro
+      - ./apps/api/v1/src:/workspace/apps/api/v1/src:ro
     environment:
       DATABASE_URL: *database
       BETTER_AUTH_URL: http://localhost:3000
@@ -58,6 +58,44 @@ services:
     ports: ["127.0.0.1:4000:4000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
+      otel-collector: { condition: service_started }
+
+  redis-v2:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api-v2:
+    build: ./apps/api/v2
+    environment:
+      LAUNCHBASE_PRIMARY.ENV: local
+      LAUNCHBASE_SERVER.PORT: "8080"
+      LAUNCHBASE_SERVER.READ_TIMEOUT: "30"
+      LAUNCHBASE_SERVER.WRITE_TIMEOUT: "30"
+      LAUNCHBASE_SERVER.IDLE_TIMEOUT: "60"
+      LAUNCHBASE_SERVER.CORS_ALLOWED_ORIGINS: http://localhost:3000
+      LAUNCHBASE_DATABASE.HOST: postgres
+      LAUNCHBASE_DATABASE.PORT: "5432"
+      LAUNCHBASE_DATABASE.USER: launchbase
+      LAUNCHBASE_DATABASE.PASSWORD: ${POSTGRES_PASSWORD}
+      LAUNCHBASE_DATABASE.NAME: launchbase
+      LAUNCHBASE_DATABASE.SSL_MODE: disable
+      LAUNCHBASE_DATABASE.MAX_OPEN_CONNS: "10"
+      LAUNCHBASE_DATABASE.MAX_IDLE_CONNS: "2"
+      LAUNCHBASE_DATABASE.CONN_MAX_LIFETIME: "300"
+      LAUNCHBASE_DATABASE.CONN_MAX_IDLE_TIME: "60"
+      LAUNCHBASE_AUTH.SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      LAUNCHBASE_INTEGRATION.RESEND_API_KEY: ${RESEND_API_KEY:-}
+      LAUNCHBASE_REDIS.ADDRESS: redis-v2:6379
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_METRIC_EXPORT_INTERVAL: "15000"
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis-v2: { condition: service_healthy }
       otel-collector: { condition: service_started }
 
   web:
@@ -90,9 +128,9 @@ services:
       VALIDATOR_URL: none
     ports: ["127.0.0.1:3000:8081"]
     volumes:
-      - ./apps/api/src/static/openapi.yaml:/usr/share/nginx/html/openapi.yaml:ro
+      - ./apps/api/v1/src/static/openapi.yaml:/usr/share/nginx/html/openapi.yaml:ro
       - ./docker/dev/gateway.conf:/etc/nginx/conf.d/dev-gateway.conf:ro
-    depends_on: [api, web]
+    depends_on: [api, api-v2, web]
 
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.123.0

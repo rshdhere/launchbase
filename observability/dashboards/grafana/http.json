@@ -1,6 +1,6 @@
 {
-  "uid": "high-level-http",
-  "title": "High Level API",
+  "uid": "launchbase-http",
+  "title": "Launchbase API",
   "schemaVersion": 39,
   "time": {
     "from": "now-1h",
@@ -18,7 +18,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum (increase(http_server_request_duration_seconds_count{job=\"high-level-api\"}[$__range]))",
+          "expr": "sum (increase(http_server_request_duration_seconds_count{job=\"$service\"}[$__range]))",
           "instant": true
         }
       ],
@@ -57,7 +57,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum (increase(http_server_request_duration_seconds_count{job=\"high-level-api\",http_response_status_code=~\"5..\"}[$__range]))",
+          "expr": "sum (increase(http_server_request_duration_seconds_count{job=\"$service\",http_response_status_code=~\"5..\"}[$__range]))",
           "instant": true
         }
       ],
@@ -96,7 +96,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le) (increase(http_server_request_duration_seconds_bucket{job=\"high-level-api\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (increase(http_server_request_duration_seconds_bucket{job=\"$service\"}[$__range])))",
           "instant": true
         }
       ],
@@ -134,7 +134,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"high-level-api\"}[$__rate_interval]))",
+          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"$service\"}[$__rate_interval]))",
           "legendFormat": "{{http_route}}"
         }
       ],
@@ -173,7 +173,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"high-level-api\",http_response_status_code=~\"5..\"}[$__rate_interval]))",
+          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"$service\",http_response_status_code=~\"5..\"}[$__rate_interval]))",
           "legendFormat": "{{http_route}}"
         }
       ],
@@ -212,7 +212,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job=\"high-level-api\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job=\"$service\"}[$__rate_interval])))",
           "legendFormat": "{{http_route}}"
         }
       ],
@@ -249,6 +249,16 @@
         "type": "datasource",
         "query": "prometheus",
         "current": {}
+      },
+      {
+        "name": "service",
+        "label": "API service",
+        "type": "custom",
+        "query": "launchbase-api,launchbase-api-v2",
+        "current": {
+          "text": "launchbase-api",
+          "value": "launchbase-api"
+        }
       }
     ]
   }

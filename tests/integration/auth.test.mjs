@@ -1,6 +1,6 @@
 import request from "supertest";
 import { expect, test } from "vitest";
-import { createApp } from "../../apps/api/src/app.ts";
+import { createApp } from "../../apps/api/v1/src/app.ts";
 
 const app = createApp();
 

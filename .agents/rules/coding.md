@@ -12,7 +12,7 @@ Every Express API route file must use `<name>.routes.ts`, every API service file
 
 Before every push, format the Prettier-supported files changed in the outgoing commits with `pnpm exec prettier --write <files>`. Include formatting fixes in the commits and run `pnpm exec prettier --check <files>` against the final versions. Push only after the check passes. Respect the repository’s Prettier configuration and ignore rules.
 
-Place TypeScript contracts shared across API modules in `apps/api/src/types/<domain>.ts`. Use `import type` for type-only dependencies. Derive types from the owning Zod schema, database model, or library API when available. Keep implementation-only types beside their consumer and runtime validation in `src/validations/`.
+Place TypeScript contracts shared across API modules in `apps/api/v1/src/types/<domain>.ts`. Use `import type` for type-only dependencies. Derive types from the owning Zod schema, database model, or library API when available. Keep implementation-only types beside their consumer and runtime validation in `src/validations/`.
 
 ## Context remaining
 

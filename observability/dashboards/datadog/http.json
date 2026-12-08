@@ -1,5 +1,5 @@
 {
-  "title": "High Level API",
+  "title": "Launchbase API",
   "layout_type": "ordered",
   "widgets": [
     {
@@ -8,7 +8,7 @@
         "type": "query_value",
         "requests": [
           {
-            "q": "count:http.server.request.duration{service:high-level-api}.as_count()",
+            "q": "count:http.server.request.duration{service:launchbase-api}.as_count()",
             "aggregator": "sum"
           }
         ],
@@ -27,7 +27,7 @@
         "type": "query_value",
         "requests": [
           {
-            "q": "count:http.server.request.duration{service:high-level-api,http.response.status_code:5*}.as_count()",
+            "q": "count:http.server.request.duration{service:launchbase-api,http.response.status_code:5*}.as_count()",
             "aggregator": "sum"
           }
         ],
@@ -46,7 +46,7 @@
         "type": "query_value",
         "requests": [
           {
-            "q": "p95:http.server.request.duration{service:high-level-api}",
+            "q": "p95:http.server.request.duration{service:launchbase-api}",
             "aggregator": "last"
           }
         ],
@@ -65,7 +65,7 @@
         "type": "timeseries",
         "requests": [
           {
-            "q": "count:http.server.request.duration{service:high-level-api} by {http.route}.as_rate()",
+            "q": "count:http.server.request.duration{service:launchbase-api} by {http.route}.as_rate()",
             "display_type": "line"
           }
         ]
@@ -83,7 +83,7 @@
         "type": "timeseries",
         "requests": [
           {
-            "q": "count:http.server.request.duration{service:high-level-api,http.response.status_code:5*} by {http.route}.as_rate()",
+            "q": "count:http.server.request.duration{service:launchbase-api,http.response.status_code:5*} by {http.route}.as_rate()",
             "display_type": "line"
           }
         ]
@@ -101,7 +101,7 @@
         "type": "timeseries",
         "requests": [
           {
-            "q": "p95:http.server.request.duration{service:high-level-api} by {http.route}",
+            "q": "p95:http.server.request.duration{service:launchbase-api} by {http.route}",
             "display_type": "line"
           }
         ]

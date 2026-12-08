@@ -1,28 +1,28 @@
 # API layout
 
-| Path                  | Purpose                                           |
-| --------------------- | ------------------------------------------------- |
-| `src/config/`         | Load validated runtime settings                   |
-| `src/types/`          | Shared TypeScript domain types                    |
-| `src/validations/`    | Zod schemas for runtime validation                |
-| `src/modules/`        | Feature-specific routes and services              |
-| `src/middleware/`     | Shared HTTP middleware, including error handling  |
-| `src/lib/`            | Shared helpers and integrations                   |
-| `drizzle/`            | Drizzle client, schema, and Kit configuration     |
-| `drizzle/migrations/` | Generated SQL migrations and Drizzle Kit metadata |
-| `src/static/`         | Static API assets                                 |
+| Path                     | Purpose                                           |
+| ------------------------ | ------------------------------------------------- |
+| `v1/src/config/`         | Load validated runtime settings                   |
+| `v1/src/types/`          | Shared TypeScript domain types                    |
+| `v1/src/validations/`    | Zod schemas for runtime validation                |
+| `v1/src/modules/`        | Feature-specific routes and services              |
+| `v1/src/middleware/`     | Shared HTTP middleware, including error handling  |
+| `v1/src/lib/`            | Shared helpers and integrations                   |
+| `v1/drizzle/`            | Drizzle client, schema, and Kit configuration     |
+| `v1/drizzle/migrations/` | Generated SQL migrations and Drizzle Kit metadata |
+| `v1/src/static/`         | Static API assets                                 |
 
-When implementing the server, keep application assembly in `src/app.ts`, process startup in `src/index.ts`, and environment parsing in `src/config/`.
+When implementing the server, keep application assembly in `v1/src/app.ts`, process startup in `v1/src/index.ts`, and environment parsing in `v1/src/config/`.
 
 ## PostgreSQL with Drizzle
 
-See the [Drizzle guide](./drizzle/README.md) for setup, migrations, and database operations.
+See the [Drizzle guide](./v1/drizzle/README.md) for setup, migrations, and database operations.
 
 ## Express authentication
 
 Copy `.env.example` to `.env` in this directory. Set `DATABASE_URL`, a persistent `BETTER_AUTH_SECRET` (generate with `openssl rand -base64 32`), `RESEND_API_KEY`, and a verified sender in `RESEND_FROM_EMAIL`. Set `BETTER_AUTH_URL` to the public **web origin** because the browser and emailed links reach Express through the web proxy.
 
-From the repository root, run `pnpm --filter @repo/api db:migrate` and `pnpm --filter @repo/api dev`. Express listens on port 4000 by default. The web frontend runs on port 3000. The handler in `src/modules/auth/auth.routes.ts` serves these routes:
+From the repository root, run `pnpm --filter @repo/api db:migrate` and `pnpm --filter @repo/api dev`. Express listens on port 4000 by default. The web frontend runs on port 3000. The handler in `v1/src/modules/auth/auth.routes.ts` serves these routes:
 
 | Method | Endpoint                            |
 | ------ | ----------------------------------- |
@@ -43,14 +43,14 @@ In development, the API starts with incomplete auth configuration and returns HT
 
 The API and Drizzle Kit accept a flat JSON file rendered by Vault Agent. Set `VAULT_SECRETS_FILE=/vault/secrets/api.json` on the API container. Store `DATABASE_URL`, `BETTER_AUTH_SECRET` and `RESEND_API_KEY` as strings in Vault. Keep `BETTER_AUTH_URL`, `RESEND_FROM_EMAIL`, the port and other ordinary settings in deployment configuration. When the file setting is empty, local development reads the existing environment or `.env`. When set, the file is authoritative for database and auth secrets, including optional OAuth client secrets. Invalid JSON and unreadable mounts fail startup without echoing their contents.
 
-The [infrastructure repo](../../infra) owns Vault installation, Kubernetes auth, service accounts, KV policies, and pod-template annotations. For example, with KV v2 and a role named `high-level-api`, the deployment can render this mount:
+The [infrastructure repo](../../infra) owns Vault installation, Kubernetes auth, service accounts, KV policies, and pod-template annotations. For example, with KV v2 and a role named `launchbase-api`, the deployment can render this mount:
 
 ```yaml
 vault.hashicorp.com/agent-inject: "true"
-vault.hashicorp.com/role: high-level-api
-vault.hashicorp.com/agent-inject-secret-api.json: kv/data/high-level/api
+vault.hashicorp.com/role: launchbase-api
+vault.hashicorp.com/agent-inject-secret-api.json: kv/data/launchbase/api
 vault.hashicorp.com/agent-inject-template-api.json: |
-  {{- with secret "kv/data/high-level/api" -}}
+  {{- with secret "kv/data/launchbase/api" -}}
   {{ .Data.data | toJSON }}
   {{- end }}
 ```
