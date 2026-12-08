@@ -8,7 +8,9 @@
         "BETTER_AUTH_SECRET",
         "RESEND_API_KEY",
         "RESEND_FROM_EMAIL",
-        "PORT"
+        "SHUTDOWN_TIMEOUT_MS",
+        "PORT",
+        "OTEL_*"
       ]
     },
     "start": {
@@ -20,7 +22,9 @@
         "BETTER_AUTH_SECRET",
         "RESEND_API_KEY",
         "RESEND_FROM_EMAIL",
-        "PORT"
+        "SHUTDOWN_TIMEOUT_MS",
+        "PORT",
+        "OTEL_*"
       ]
     }
   }

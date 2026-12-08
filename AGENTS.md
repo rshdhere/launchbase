@@ -2,6 +2,10 @@
 
 Every coding agent must follow [.agents/rules/coding.md](.agents/rules/coding.md). Write the smallest clear change that completes the task. Use descriptive names and short functions, explain non-obvious decisions, and return meaningful HTTP status codes with clear client-facing errors.
 
+For changes under `apps/api/`, follow the matching [API folder rules](.agents/rules/api/README.md).
+
+For task graphs, builds, caching, environment variables, and CI changes, follow the [Turborepo rules](.agents/rules/turborepo.md).
+
 Use [.agents/context/architecture.md](.agents/context/architecture.md) for the codebase map. Read the relevant guides under `.agents/rules/` and `.agents/workflows/`. Project skills live in `.agents/skills/`; Claude and Codex share that directory. Use the `oss-contribution` skill for upstream issue discovery or PR preparation.
 
 Monitor available RAM and swap. Keep focused checks local when memory permits. Use Codex Cloud for heavy workloads and validate the exact current changes there. If cloud access is unavailable, report the blocker and continue lightweight work.
