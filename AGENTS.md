@@ -1,5 +1,7 @@
 # High Level engineering instructions
 
+At session start, follow the [project kickoff workflow](.agents/workflows/project-kickoff.md). On first use, ask for the project’s Excalidraw diagram before starting implementation. On subsequent sessions, read the reviewed design in `.agents/context/project-design.md`.
+
 Every coding agent must follow [.agents/rules/coding.md](.agents/rules/coding.md). Write the smallest clear change that completes the task. Use descriptive names and short functions, explain non-obvious decisions, and return meaningful HTTP status codes with clear client-facing errors.
 
 For changes under `apps/api/`, follow the matching [API folder rules](.agents/rules/api/README.md).
