@@ -8,6 +8,8 @@ All agents must use the `.yaml` extension for project-owned YAML files, includin
 
 For changes under `apps/api/`, follow the matching [API folder rules](.agents/rules/api/README.md). Before changing an endpoint, follow its caller through the router, handler, service, and any persistence or external integration it uses. Use the [feature module guide](apps/api/v1/src/modules/README.md) to decide where the change belongs. At review time, check the diff against the applicable folder rules and verify the affected request path. For new or changed API contracts, follow the [protocol-selection rules](.agents/rules/architecture.md) and [contract guide](contracts/README.md).
 
+Every new API endpoint or operation, across all versions, must ship with a consumer-facing update in `apps/docs/` in the same pull request. Document how to call it, required authentication, and expected success and error responses. Before merging, verify that the docs match the implementation and the versioned API contract.
+
 For task graphs, builds, caching, environment variables, and CI changes, follow the [Turborepo rules](.agents/rules/turborepo.md).
 
 Use [.agents/context/architecture.md](.agents/context/architecture.md) for the codebase map. Read the relevant guides under `.agents/rules/` and `.agents/workflows/`. Project skills live in `.agents/skills/`; Claude and Codex share that directory. Use the `oss-contribution` skill for upstream issue discovery or PR preparation.
