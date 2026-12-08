@@ -2,24 +2,15 @@
   "uid": "high-level-http",
   "title": "High Level API",
   "schemaVersion": 39,
-  "__inputs": [
-    {
-      "name": "DS_PROMETHEUS",
-      "label": "Prometheus",
-      "type": "datasource",
-      "pluginId": "prometheus",
-      "pluginName": "Prometheus"
-    }
-  ],
   "time": {
     "from": "now-1h",
     "to": "now"
   },
   "panels": [
     {
-      "id": 1,
-      "title": "Requests per second",
-      "type": "timeseries",
+      "id": 4,
+      "title": "Total requests",
+      "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
@@ -27,14 +18,130 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"high-level-api\"}[5m]))",
-          "legendFormat": "{{http_route}}"
+          "expr": "sum (increase(http_server_request_duration_seconds_count{job=\"high-level-api\"}[$__range]))",
+          "instant": true
         }
       ],
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 24,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      },
+      "description": "Estimated from the increase in the scraped histogram count over the selected time range."
+    },
+    {
+      "id": 5,
+      "title": "HTTP 5xx responses",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum (increase(http_server_request_duration_seconds_count{job=\"high-level-api\",http_response_status_code=~\"5..\"}[$__range]))",
+          "instant": true
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      },
+      "description": "Estimated from the increase in the scraped histogram count over the selected time range."
+    },
+    {
+      "id": 6,
+      "title": "Overall p95 latency (s)",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (increase(http_server_request_duration_seconds_bucket{job=\"high-level-api\"}[$__range])))",
+          "instant": true
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 3,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 1,
+      "title": "Request rate by route (req/s)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"high-level-api\"}[$__rate_interval]))",
+          "legendFormat": "{{http_route}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
         "h": 8
       },
       "fieldConfig": {
@@ -42,11 +149,22 @@
           "unit": "reqps"
         },
         "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       }
     },
     {
       "id": 2,
-      "title": "Server errors per second",
+      "title": "HTTP 5xx rate by route (req/s)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -55,14 +173,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"high-level-api\",http_response_status_code=~\"5..\"}[5m]))",
+          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"high-level-api\",http_response_status_code=~\"5..\"}[$__rate_interval]))",
           "legendFormat": "{{http_route}}"
         }
       ],
       "gridPos": {
-        "x": 0,
-        "y": 8,
-        "w": 24,
+        "x": 12,
+        "y": 4,
+        "w": 12,
         "h": 8
       },
       "fieldConfig": {
@@ -70,11 +188,22 @@
           "unit": "reqps"
         },
         "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       }
     },
     {
       "id": 3,
-      "title": "95th percentile latency",
+      "title": "P95 latency by route (s)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -83,13 +212,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job=\"high-level-api\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job=\"high-level-api\"}[$__rate_interval])))",
           "legendFormat": "{{http_route}}"
         }
       ],
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 12,
         "w": 24,
         "h": 8
       },
@@ -98,7 +227,29 @@
           "unit": "s"
         },
         "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       }
     }
-  ]
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "DS_PROMETHEUS",
+        "label": "Prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {}
+      }
+    ]
+  }
 }

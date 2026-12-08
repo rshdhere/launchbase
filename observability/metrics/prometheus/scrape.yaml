@@ -1,4 +1,5 @@
 scrape_configs:
   - job_name: high-level-api
+    scrape_interval: 15s
     static_configs:
       - targets: ["otel-collector:8889"]

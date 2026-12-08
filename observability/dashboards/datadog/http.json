@@ -1,0 +1,118 @@
+{
+  "title": "High Level API",
+  "layout_type": "ordered",
+  "widgets": [
+    {
+      "definition": {
+        "title": "Total requests",
+        "type": "query_value",
+        "requests": [
+          {
+            "q": "count:http.server.request.duration{service:high-level-api}.as_count()",
+            "aggregator": "sum"
+          }
+        ],
+        "precision": 0
+      },
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 4,
+        "height": 2
+      }
+    },
+    {
+      "definition": {
+        "title": "HTTP 5xx responses",
+        "type": "query_value",
+        "requests": [
+          {
+            "q": "count:http.server.request.duration{service:high-level-api,http.response.status_code:5*}.as_count()",
+            "aggregator": "sum"
+          }
+        ],
+        "precision": 0
+      },
+      "layout": {
+        "x": 4,
+        "y": 0,
+        "width": 4,
+        "height": 2
+      }
+    },
+    {
+      "definition": {
+        "title": "Latest p95 latency (s)",
+        "type": "query_value",
+        "requests": [
+          {
+            "q": "p95:http.server.request.duration{service:high-level-api}",
+            "aggregator": "last"
+          }
+        ],
+        "precision": 3
+      },
+      "layout": {
+        "x": 8,
+        "y": 0,
+        "width": 4,
+        "height": 2
+      }
+    },
+    {
+      "definition": {
+        "title": "Request rate by route (req/s)",
+        "type": "timeseries",
+        "requests": [
+          {
+            "q": "count:http.server.request.duration{service:high-level-api} by {http.route}.as_rate()",
+            "display_type": "line"
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 6,
+        "height": 4
+      }
+    },
+    {
+      "definition": {
+        "title": "HTTP 5xx rate by route (req/s)",
+        "type": "timeseries",
+        "requests": [
+          {
+            "q": "count:http.server.request.duration{service:high-level-api,http.response.status_code:5*} by {http.route}.as_rate()",
+            "display_type": "line"
+          }
+        ]
+      },
+      "layout": {
+        "x": 6,
+        "y": 2,
+        "width": 6,
+        "height": 4
+      }
+    },
+    {
+      "definition": {
+        "title": "P95 latency by route (s)",
+        "type": "timeseries",
+        "requests": [
+          {
+            "q": "p95:http.server.request.duration{service:high-level-api} by {http.route}",
+            "display_type": "line"
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 12,
+        "height": 4
+      }
+    }
+  ],
+  "reflow_type": "fixed"
+}

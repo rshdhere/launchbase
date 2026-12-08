@@ -1,3 +1,10 @@
 # Codebase map
 
-Express starts in `apps/api/src/index.ts`. Follow `src/app.ts` to the auth router and service under `apps/api/src/modules/auth/`. Next.js in `apps/web` serves the forms and proxies `/api/auth/*` to Express. The separate documentation app lives in `apps/docs`.
+| Boundary | Where to start |
+| --- | --- |
+| Browser | The [auth form](../../apps/web/app/auth-form.tsx) calls the Better Auth client. The [Next.js rewrite](../../apps/web/next.config.js) forwards canonical auth requests to Express. |
+| API runtime | [index.ts](../../apps/api/src/index.ts) initializes telemetry and owns the listener. [app.ts](../../apps/api/src/app.ts) orders middleware, mounts the router, and handles missing development auth configuration. |
+| Feature behavior | Follow the [sign-in walkthrough and module placement guide](../../apps/api/src/modules/README.md) from the Express route through its handler to Better Auth, Drizzle, and Resend. |
+| HTTP contract | [OpenAPI](../../apps/api/src/static/openapi.yaml) describes the browser auth operations. The [development gateway](../../docker/dev/gateway.conf) serves Swagger and forwards its requests to Express. |
+| Other workspaces | [apps/docs](../../apps/docs/) runs the documentation app. [packages/ui](../../packages/ui/) owns shared UI components. |
+| Runtime evidence | Use the [observability guide](../../observability/README.md) to follow the completed request across traces, metrics, and logs. |

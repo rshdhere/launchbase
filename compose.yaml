@@ -1,0 +1,132 @@
+name: high-level
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/dev/Dockerfile
+  init: true
+
+x-develop: &develop
+  watch:
+    - action: sync
+      path: .
+      target: /workspace
+      ignore: [pnpm-lock.yaml, pnpm-workspace.yaml, "**/package.json"]
+    - action: rebuild
+      path: pnpm-lock.yaml
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: high_level
+      POSTGRES_USER: high_level
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a URL-safe development database password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "high_level", "-d", "high_level"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    <<: *app
+    command: pnpm --filter @repo/api db:migrate
+    environment:
+      DATABASE_URL: &database postgres://high_level:${POSTGRES_PASSWORD}@postgres:5432/high_level
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    develop: *develop
+    command: pnpm --filter @repo/api dev
+    environment:
+      DATABASE_URL: *database
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set a development auth secret of at least 32 characters}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      otel-collector: { condition: service_started }
+
+  web:
+    <<: *app
+    develop: *develop
+    command: pnpm --filter @repo/web dev
+    environment:
+      API_ORIGIN: http://api:4000
+
+  docs:
+    <<: *app
+    develop: *develop
+    command: pnpm --filter @repo/docs dev
+    ports: ["127.0.0.1:3002:3002"]
+
+  swagger:
+    image: swaggerapi/swagger-ui:v5.17.14
+    environment:
+      SWAGGER_JSON_URL: /swagger/openapi.yaml
+      VALIDATOR_URL: none
+    ports: ["127.0.0.1:3000:8081"]
+    volumes:
+      - ./apps/api/src/static/openapi.yaml:/usr/share/nginx/html/openapi.yaml:ro
+      - ./docker/dev/gateway.conf:/etc/nginx/conf.d/dev-gateway.conf:ro
+    depends_on: [api, web]
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.123.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    environment:
+      JAEGER_OTLP_ENDPOINT: http://jaeger:4318
+      LOKI_OTLP_ENDPOINT: http://loki:3100/otlp
+    volumes:
+      - ./observability/opentelemetry/collector/config.yaml:/etc/otelcol/config.yaml:ro
+    depends_on: [jaeger, loki]
+
+  jaeger:
+    image: jaegertracing/jaeger:2.5.0
+    command: ["--config=/etc/jaeger/config.yaml"]
+    volumes:
+      - ./observability/traces/jaeger/config.yaml:/etc/jaeger/config.yaml:ro
+    ports: ["127.0.0.1:16686:16686"]
+
+  loki:
+    image: grafana/loki:3.4.2
+    command: ["-config.file=/etc/loki/dev.yaml"]
+    volumes:
+      - ./observability/logs/loki/config.yaml:/etc/loki/dev.yaml:ro
+    tmpfs: ["/var/lib/loki:uid=10001,gid=10001"]
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    command:
+      [
+        "--config.file=/etc/prometheus/dev.yaml",
+        "--storage.tsdb.path=/prometheus",
+      ]
+    volumes:
+      - ./observability/metrics/prometheus/scrape.yaml:/etc/prometheus/dev.yaml:ro
+      - promdata:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./docker/dev/grafana/sources.yaml:/etc/grafana/provisioning/datasources/dev.yaml:ro
+      - ./docker/dev/grafana/provider.yaml:/etc/grafana/provisioning/dashboards/dev.yaml:ro
+      - ./observability/dashboards/grafana:/etc/grafana/api-dashboards:ro
+      - grafanadata:/var/lib/grafana
+    ports: ["127.0.0.1:3001:3000"]
+
+volumes:
+  pgdata:
+  promdata:
+  grafanadata:

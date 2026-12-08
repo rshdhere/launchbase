@@ -19,8 +19,20 @@ Use the Collector Contrib distribution with [config.yaml](opentelemetry/collecto
 | [Loki 3 config](logs/loki/config.yaml)       | Start Loki with `-config.file=<mounted-config>`, mount a writable volume at `/var/lib/loki`, and set `LOKI_OTLP_ENDPOINT=http://loki:3100/otlp`. This profile uses single-tenant mode and accepts OTLP structured metadata. | In Grafana Explore, query `{service_name="high-level-api"} \| http_route="/login"` after a login request.                                         |
 | [Jaeger 2 config](traces/jaeger/config.yaml) | Start Jaeger with `--config=<mounted-config>` and set `JAEGER_OTLP_ENDPOINT=http://jaeger:4318`. In-memory storage retains up to 5,000 traces and resets on restart.                                                        | In the Jaeger UI on port 16686, select service `high-level-api` and operation `POST /login`. Use the trace ID to find the corresponding Loki log. |
 
-Merge the [Prometheus scrape job](metrics/prometheus/scrape.yaml) into the deployment and adjust the Collector hostname. Import the [Grafana dashboard](dashboards/grafana/http.json) and select that Prometheus data source. Use Jaeger to inspect a request span and Loki to find its completion log by trace ID.
+Start Prometheus with `--config.file=<mounted-scrape.yaml>` using the [starter config](metrics/prometheus/scrape.yaml), or copy its job into an existing `scrape_configs` list. The job scrapes the Collector every 15 seconds. Adjust the hostname for your network and keep the job name used by Grafana. In Prometheus, check that `up{job="high-level-api"}` returns 1. Send API traffic and check that `http_server_request_duration_seconds_count` appears after a metric export and scrape. Import the [Grafana dashboard](dashboards/grafana/http.json) and select that Prometheus data source. Use Jaeger to inspect a request span and Loki to find its completion log by trace ID.
 
 For Datadog or New Relic, load the corresponding additional Collector config from `opentelemetry/collector/` after the base config using a second `--config` argument. Set the referenced credentials in the Collector environment. Use the endpoint for your New Relic region or your Datadog site. Each overlay adds that vendor to all three pipelines. To enable both together, merge their exporters into each pipeline list. Production deployment and credentials belong in the infrastructure repository.
+
+Import the [Datadog dashboard JSON](dashboards/datadog/http.json) into a dashboard. Its panels query the duration distribution by route. Enable percentile aggregations for `http.server.request.duration` in the Datadog Metrics Catalog for the p95 panel.
+
+For New Relic, use the numeric account ID shown in your New Relic account settings. Before importing the [dashboard JSON](dashboards/newrelic/http.json), run the following from the repository root with `NEW_RELIC_ACCOUNT_ID` set to that ID. Import the generated file.
+
+```sh
+jq --argjson id "${NEW_RELIC_ACCOUNT_ID:?Set the receiving New Relic account ID}" \
+  '(.pages[].widgets[].rawConfiguration.nrqlQueries[]).accountId = $id' \
+  observability/dashboards/newrelic/http.json > /tmp/high-level-newrelic.json
+```
+
+All three dashboards show request rate, HTTP 5xx rate and p95 duration by route. An early disconnect contributes to volume and latency and has no HTTP status.
 
 After a route change, send a representative successful and failed request and check the route label, status, histogram count and trace/log correlation. Verify that dynamic path segments and sensitive inputs never become labels.
