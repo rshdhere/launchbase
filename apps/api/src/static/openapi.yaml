@@ -30,6 +30,52 @@ paths:
     $ref: "#/paths/~1login"
   /api/auth/sign-up/email:
     $ref: "#/paths/~1signup"
+  /api/auth/sign-in/social:
+    post:
+      summary: Start a browser OAuth sign-in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider]
+              properties:
+                provider: { type: string, enum: [google, github] }
+                callbackURL:
+                  { type: string, description: Destination after sign-in }
+      responses:
+        "200":
+          description: Authorization URL for the browser
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, redirect]
+                properties:
+                  url: { type: string, format: uri }
+                  redirect: { type: boolean }
+        "404": { description: Provider is unavailable }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/auth/callback/{id}:
+    get:
+      summary: Complete the provider redirect in the originating browser
+      parameters:
+        - {
+            in: path,
+            name: id,
+            required: true,
+            schema: { type: string, enum: [google, github] },
+          }
+        - { in: query, name: state, schema: { type: string } }
+        - { in: query, name: code, schema: { type: string } }
+        - { in: query, name: error, schema: { type: string } }
+      responses:
+        "302":
+          {
+            description: Redirect to the application with a session cookie on success or to the auth error page on failure,
+          }
+        "503": { $ref: "#/components/responses/Unavailable" }
   /api/auth/get-session:
     get:
       summary: Read the current browser session

@@ -42,12 +42,18 @@ services:
     <<: *app
     develop: *develop
     command: pnpm --filter @repo/api dev
+    volumes:
+      - ./apps/api/src:/workspace/apps/api/src:ro
     environment:
       DATABASE_URL: *database
       BETTER_AUTH_URL: http://localhost:3000
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set a development auth secret of at least 32 characters}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     ports: ["127.0.0.1:4000:4000"]
     depends_on:
@@ -58,6 +64,12 @@ services:
     <<: *app
     develop: *develop
     command: pnpm --filter @repo/web dev
+    volumes:
+      - ./apps/web/app:/workspace/apps/web/app:ro
+      - ./apps/web/lib:/workspace/apps/web/lib:ro
+      - ./apps/web/public:/workspace/apps/web/public:ro
+      - ./packages/ui/src:/workspace/packages/ui/src:ro
+      - ./apps/web/next.config.js:/workspace/apps/web/next.config.js:ro
     environment:
       API_ORIGIN: http://api:4000
 
@@ -65,6 +77,10 @@ services:
     <<: *app
     develop: *develop
     command: pnpm --filter @repo/docs dev
+    volumes:
+      - ./apps/docs/app:/workspace/apps/docs/app:ro
+      - ./apps/docs/public:/workspace/apps/docs/public:ro
+      - ./packages/ui/src:/workspace/packages/ui/src:ro
     ports: ["127.0.0.1:3002:3002"]
 
   swagger:
@@ -124,7 +140,7 @@ services:
       - ./docker/dev/grafana/provider.yaml:/etc/grafana/provisioning/dashboards/dev.yaml:ro
       - ./observability/dashboards/grafana:/etc/grafana/api-dashboards:ro
       - grafanadata:/var/lib/grafana
-    ports: ["127.0.0.1:3001:3000"]
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3003}:3000"]
 
 volumes:
   pgdata:

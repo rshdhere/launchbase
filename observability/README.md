@@ -36,3 +36,5 @@ jq --argjson id "${NEW_RELIC_ACCOUNT_ID:?Set the receiving New Relic account ID}
 All three dashboards show request rate, HTTP 5xx rate and p95 duration by route. An early disconnect contributes to volume and latency and has no HTTP status.
 
 After a route change, send a representative successful and failed request and check the route label, status, histogram count and trace/log correlation. Verify that dynamic path segments and sensitive inputs never become labels.
+
+OAuth starts use the route label `/api/auth/sign-in/social`. Google and GitHub callbacks share `/api/auth/callback/:id`. Inspect request counts by route and status. Keep callback query parameters out of spans and logs.

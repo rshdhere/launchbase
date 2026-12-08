@@ -9,6 +9,8 @@ function readSecrets(path: string) {
       .object({
         DATABASE_URL: z.string().min(1),
         BETTER_AUTH_SECRET: z.string().optional(),
+        GOOGLE_CLIENT_SECRET: z.string().optional(),
+        GITHUB_CLIENT_SECRET: z.string().optional(),
         RESEND_API_KEY: z.string().optional(),
       })
       .parse(data);
@@ -24,5 +26,7 @@ const source = path ? readSecrets(path) : process.env;
 export const secrets = {
   DATABASE_URL: source.DATABASE_URL,
   BETTER_AUTH_SECRET: source.BETTER_AUTH_SECRET,
+  GOOGLE_CLIENT_SECRET: source.GOOGLE_CLIENT_SECRET,
+  GITHUB_CLIENT_SECRET: source.GITHUB_CLIENT_SECRET,
   RESEND_API_KEY: source.RESEND_API_KEY,
 };

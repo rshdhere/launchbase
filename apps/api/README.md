@@ -41,7 +41,7 @@ In development, the API starts with incomplete auth configuration and returns HT
 
 ## Vault secrets on Kubernetes
 
-The API and Drizzle Kit accept a flat JSON file rendered by Vault Agent. Set `VAULT_SECRETS_FILE=/vault/secrets/api.json` on the API container. Store `DATABASE_URL`, `BETTER_AUTH_SECRET` and `RESEND_API_KEY` as strings in Vault. Keep `BETTER_AUTH_URL`, `RESEND_FROM_EMAIL`, the port and other ordinary settings in deployment configuration. When the file setting is empty, local development reads the existing environment or `.env`. When set, the file is authoritative for all three secrets. Invalid JSON and unreadable mounts fail startup without echoing their contents.
+The API and Drizzle Kit accept a flat JSON file rendered by Vault Agent. Set `VAULT_SECRETS_FILE=/vault/secrets/api.json` on the API container. Store `DATABASE_URL`, `BETTER_AUTH_SECRET` and `RESEND_API_KEY` as strings in Vault. Keep `BETTER_AUTH_URL`, `RESEND_FROM_EMAIL`, the port and other ordinary settings in deployment configuration. When the file setting is empty, local development reads the existing environment or `.env`. When set, the file is authoritative for database and auth secrets, including optional OAuth client secrets. Invalid JSON and unreadable mounts fail startup without echoing their contents.
 
 The [infrastructure repo](../../infra) owns Vault installation, Kubernetes auth, service accounts, KV policies, and pod-template annotations. For example, with KV v2 and a role named `high-level-api`, the deployment can render this mount:
 
@@ -56,3 +56,14 @@ vault.hashicorp.com/agent-inject-template-api.json: |
 ```
 
 Use a dedicated KV record containing only the API's three secrets. Bind the Vault role to the API service account and namespace and grant read access to that record. For the migration Job, use a separate role and database-only record rendered to the same path; set `vault.hashicorp.com/agent-pre-populate-only: "true"` so the Job can terminate. The API reads secrets at startup. Coordinate credential rotation with a rolling restart, accounting for existing database connections and sessions signed with the previous Better Auth secret.
+
+## Google and GitHub sign-in
+
+Configure each provider independently. Register a Google OAuth web application or GitHub OAuth App with the public web origin and the exact callback below. Put credentials in the repository root `.env` for Compose or `apps/api/.env` for standalone development.
+
+| Provider | API settings                               | Development callback                             |
+| -------- | ------------------------------------------ | ------------------------------------------------ |
+| Google   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `http://localhost:3000/api/auth/callback/google` |
+| GitHub   | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `http://localhost:3000/api/auth/callback/github` |
+
+Use the deployed HTTPS web origin for production callbacks and `BETTER_AUTH_URL`. With Vault enabled, put the optional client secrets in the mounted JSON and keep the client IDs in the environment. A provider is enabled when both values are set. After changing credentials, recreate the API container. Both sign-in and signup use the same provider flow and return to the home page.

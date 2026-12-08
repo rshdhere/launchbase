@@ -12,20 +12,26 @@ RESEND_FROM_EMAIL=
 ```
 
 ```sh
-docker compose up --build --watch
+docker compose up -d --build
 ```
 
-| Service               | Development URL                            |
-| --------------------- | ------------------------------------------ |
-| Web                   | http://localhost:3000                      |
-| Swagger UI            | http://localhost:3000/swagger/             |
-| OpenAPI YAML          | http://localhost:3000/swagger/openapi.yaml |
-| Express API           | http://localhost:4000                      |
-| Docs app              | http://localhost:3002                      |
-| Grafana API dashboard | http://localhost:3001/d/high-level-http    |
-| Prometheus targets    | http://localhost:9090/targets              |
-| Jaeger                | http://localhost:16686                     |
+Next.js Fast Refresh picks up edits to the web and docs pages, styles, and shared UI components while Compose runs in detached mode. Both apps serve public assets directly from the checkout.
+
+| Service               | Development URL                                        |
+| --------------------- | ------------------------------------------------------ |
+| Web                   | http://localhost:3000                                  |
+| Swagger UI            | http://localhost:3000/swagger/                         |
+| OpenAPI YAML          | http://localhost:3000/swagger/openapi.yaml             |
+| Express API           | http://localhost:4000                                  |
+| Docs app              | http://localhost:3002                                  |
+| Grafana API dashboard | http://localhost:3003/d/high-level-http/high-level-api |
+| Prometheus targets    | http://localhost:9090/targets                          |
+| Jaeger                | http://localhost:16686                                 |
+
+If port 3003 is occupied, set `GRAFANA_PORT` in the root `.env` and use that port in the Grafana URL.
 
 In Swagger, execute **GET /api/auth/get-session** to exercise the proxy, cookies and API telemetry. With auth configured, a signed-out browser receives HTTP 200 and JSON `null`. Inspect the request in Jaeger, then check Prometheus and the Grafana dashboard after the metric export and scrape. In Grafana Explore, select Loki to inspect the completion log.
 
 Stop with `docker compose down`. PostgreSQL, Prometheus and Grafana use named volumes. Development logs and traces are ephemeral. Rebuild after editing workspace manifests or changing development dependencies.
+
+See the [API authentication guide](apps/api/README.md#google-and-github-sign-in) to enable Google and GitHub sign-in.

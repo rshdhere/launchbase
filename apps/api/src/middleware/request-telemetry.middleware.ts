@@ -13,6 +13,7 @@ import {
 } from "@opentelemetry/api";
 
 const authPaths = new Set<string>([
+  "/api/auth/sign-in/social",
   "/api/auth/sign-in/email",
   "/api/auth/sign-up/email",
   "/api/auth/sign-out",
@@ -56,11 +57,15 @@ export const observeRequest: RequestHandler = (req, res, next) => {
 
   // A closed connection can lack an HTTP status. Record it once, including early disconnects.
   res.once("close", () => {
-    const route = authPaths.has(req.path)
-      ? req.path
-      : typeof req.route?.path === "string"
-        ? req.route.path
-        : "unmatched";
+    const route =
+      req.path === "/api/auth/callback/google" ||
+      req.path === "/api/auth/callback/github"
+        ? "/api/auth/callback/:id"
+        : authPaths.has(req.path)
+          ? req.path
+          : typeof req.route?.path === "string"
+            ? req.route.path
+            : "unmatched";
     const attrs = {
       "http.request.method": method,
       "http.route": route,
