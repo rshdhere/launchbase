@@ -1,5 +1,7 @@
 # Turborepo starter
 
+[Explore the EKS monitoring example](.aws/README.md) for a Kubernetes Deployment availability alert and its troubleshooting guide.
+
 This Turborepo starter is maintained by the Turborepo core team.
 
 ## Using this example
@@ -9,6 +11,8 @@ Run the following command:
 ```sh
 npx create-turbo@latest
 ```
+
+See the [API contract guide](contracts/README.md) for when to use HTTP, gRPC, Protocol Buffers, or GraphQL.
 
 ## What's inside?
 
