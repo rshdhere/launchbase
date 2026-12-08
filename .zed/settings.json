@@ -1,4 +1,17 @@
 {
+  "hidden_files": [
+    ".agents",
+    ".aws",
+    ".claude",
+    ".codex",
+    ".husky",
+    ".turbo",
+    ".vscode",
+    ".zed"
+  ],
+  "project_panel": {
+    "hide_hidden": true
+  },
   "languages": {
     "TypeScript": {
       "formatter": {
