@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import styles from "./auth.module.css";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { AccountPanel } from "@/app/components/account-panel";
 
 export default function Home() {
   const router = useRouter();
@@ -20,8 +20,7 @@ export default function Home() {
     }
   }
   return (
-    <main className={styles.main}>
-      <h1>Account</h1>
+    <AccountPanel title="Account">
       {isPending ? (
         <p>Loading account…</p>
       ) : data ? (
@@ -37,6 +36,6 @@ export default function Home() {
         </>
       )}
       <p role="status">{message}</p>
-    </main>
+    </AccountPanel>
   );
 }

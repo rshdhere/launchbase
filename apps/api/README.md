@@ -36,3 +36,23 @@ From the repository root, run `pnpm --filter @repo/api db:migrate` and `pnpm --f
 Express also accepts `POST /login` (email and password) and `POST /signup` (name, email, and password) on port 4000. Both use the same Better Auth handlers as the canonical endpoints above. For the browser forms, open `/login` or `/signup` on the web frontend (port 3000).
 
 See the [request telemetry guide](../../observability/README.md) for traces, metrics, logs and dashboard setup.
+
+In development, the API starts with incomplete auth configuration and returns HTTP 503 on auth routes. The startup warning lists the settings to fix. Restart the API after updating its environment. Production startup requires all auth settings.
+
+## Vault secrets on Kubernetes
+
+The API and Drizzle Kit accept a flat JSON file rendered by Vault Agent. Set `VAULT_SECRETS_FILE=/vault/secrets/api.json` on the API container. Store `DATABASE_URL`, `BETTER_AUTH_SECRET` and `RESEND_API_KEY` as strings in Vault. Keep `BETTER_AUTH_URL`, `RESEND_FROM_EMAIL`, the port and other ordinary settings in deployment configuration. When the file setting is empty, local development reads the existing environment or `.env`. When set, the file is authoritative for all three secrets. Invalid JSON and unreadable mounts fail startup without echoing their contents.
+
+The [infrastructure repo](../../infra) owns Vault installation, Kubernetes auth, service accounts, KV policies, and pod-template annotations. For example, with KV v2 and a role named `high-level-api`, the deployment can render this mount:
+
+```yaml
+vault.hashicorp.com/agent-inject: "true"
+vault.hashicorp.com/role: high-level-api
+vault.hashicorp.com/agent-inject-secret-api.json: kv/data/high-level/api
+vault.hashicorp.com/agent-inject-template-api.json: |
+  {{- with secret "kv/data/high-level/api" -}}
+  {{ .Data.data | toJSON }}
+  {{- end }}
+```
+
+Use a dedicated KV record containing only the API's three secrets. Bind the Vault role to the API service account and namespace and grant read access to that record. For the migration Job, use a separate role and database-only record rendered to the same path; set `vault.hashicorp.com/agent-pre-populate-only: "true"` so the Job can terminate. The API reads secrets at startup. Coordinate credential rotation with a rolling restart, accounting for existing database connections and sessions signed with the previous Better Auth secret.

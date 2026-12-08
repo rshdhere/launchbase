@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import styles from "./auth.module.css";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { useState, type FormEvent } from "react";
+import { AccountPanel } from "@/app/components/account-panel";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
@@ -68,8 +68,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <main className={styles.main}>
-      <h1>{signup ? "Create an account" : "Sign in"}</h1>
+    <AccountPanel title={signup ? "Create an account" : "Sign in"}>
       <form onSubmit={submit}>
         {signup && (
           <label>
@@ -104,6 +103,6 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       <Link href={signup ? "/login" : "/signup"}>
         {signup ? "Already have an account? Sign in" : "Create an account"}
       </Link>
-    </main>
+    </AccountPanel>
   );
 }

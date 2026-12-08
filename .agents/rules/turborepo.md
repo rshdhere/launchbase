@@ -18,6 +18,6 @@ Apply these rules when changing package scripts, task definitions, build inputs,
 
 ## Verify a change
 
-1. Inspect the resolved plan with `pnpm exec turbo run build --filter=web --dry=json`. Substitute the affected task and package. Check dependencies, inputs, outputs, environment keys, and cache settings.
+1. Inspect the resolved plan with `pnpm exec turbo run build --filter=@repo/web --dry=json`. Substitute the affected task and package. Check dependencies, inputs, outputs, environment keys, and cache settings.
 2. For cache behavior changes, run the exact revision twice in an isolated checkout with caching enabled. Confirm reuse with unchanged inputs and a miss after changing a meaningful input. For artifact-producing tasks, verify the required files restore on a hit.
 3. Diagnose unexpected misses by comparing run summaries from `--summarize`. Use Codex Cloud for heavy builds. Report separately what the dry run established and what an actual cache hit restored.

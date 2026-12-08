@@ -1,9 +1,11 @@
-import { env } from "@/config/env.ts";
-import { pool } from "@/drizzle/src/client.ts";
 import { telemetry } from "@/lib/telemetry.ts";
+import { authConfig, env } from "@/config/env.ts";
 
 // Register telemetry before loading middleware that creates instruments.
 const { createApp } = await import("./app.ts");
+const pool = authConfig
+  ? (await import("@/drizzle/src/client.ts")).pool
+  : undefined;
 const server = createApp().listen(env.PORT, () => {
   console.log(`API listening on port ${env.PORT}`);
 });
@@ -23,7 +25,7 @@ const shutdown = (signal: NodeJS.Signals): void => {
   server.close(async (error) => {
     if (error) console.error("Error closing server", error);
     const results = await Promise.allSettled([
-      pool.end(),
+      pool?.end(),
       telemetry?.shutdown(),
     ]);
     for (const result of results) {

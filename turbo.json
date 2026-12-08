@@ -4,9 +4,12 @@
   "tasks": {
     "@repo/api#db:migrate": {
       "cache": false,
-      "passThroughEnv": ["DATABASE_URL"]
+      "passThroughEnv": ["DATABASE_URL", "VAULT_SECRETS_FILE"]
     },
-    "@repo/api#db:push": { "cache": false, "passThroughEnv": ["DATABASE_URL"] },
+    "@repo/api#db:push": {
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL", "VAULT_SECRETS_FILE"]
+    },
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],

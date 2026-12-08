@@ -1,10 +1,12 @@
 import { Resend } from "resend";
-import { env } from "@/config/env.ts";
 import { betterAuth } from "better-auth";
+import { authConfig } from "@/config/env.ts";
 import { db } from "@/drizzle/src/client.ts";
 import * as schema from "@/drizzle/schema/auth.ts";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
+if (!authConfig) throw new Error("Auth configuration is required.");
+const env = authConfig;
 const resend = new Resend(env.RESEND_API_KEY);
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
