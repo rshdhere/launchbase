@@ -1,0 +1,23 @@
+name: Set up environments
+
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  setup:
+    name: Set up ${{ matrix.environment }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment:
+          - dev
+          - systems-integration-testing
+          - performance-testing
+          - staging
+          - production
+          - disaster-recovery
+    environment: ${{ matrix.environment }}
+    steps:
+      - run: echo "Environment is ready."

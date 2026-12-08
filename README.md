@@ -1,5 +1,9 @@
 # Launchbase
 
+## Optional GitHub Actions environments
+
+In your new repository, open **Actions → Set up environments → Run workflow** and run it on the default branch. GitHub creates any missing environments from the [workflow’s six environment names](.github/workflows/setup-environments.yaml). You can view them and configure secrets or protection rules under **Settings → Environments**.
+
 ## Compose development stack
 
 Docker Compose 2.22 or later runs the web and docs apps, Express API, PostgreSQL migrations, Swagger UI and local telemetry stack. Create a root `.env` with the following variables. Generate separate values with `openssl rand -hex 32` for the database password and auth secret. Provide a real Resend key and verified sender to exercise signup and email verification. With either Resend setting empty, the API starts in development mode and auth endpoints return 503.
