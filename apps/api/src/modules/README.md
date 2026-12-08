@@ -23,4 +23,4 @@ Create `apps/api/src/modules/<feature>/` when a distinct application capability 
 
 Check the method, effective path, response body, status, and cookie behavior through the caller that uses the route. Exercise a successful request and a relevant failure. For an alias, exercise its canonical path too. Update the [OpenAPI contract](../static/openapi.yaml) and affected consumers when their contract changes. Follow the [observability guide](../../../../observability/README.md) to check the route label and correlate the request with its completion log.
 
-The API type check is `pnpm --filter @repo/api check-types` from the repository root. The top-level integration and end-to-end test directories currently contain placeholders. Record which request cases you exercised when reviewing a change.
+The API type check is `pnpm --filter @repo/api check-types` from the repository root. See the [test suites](../../../../tests/README.md) for HTTP integration and browser checks. Record which request cases you exercised when reviewing a change.

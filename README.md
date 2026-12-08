@@ -35,3 +35,5 @@ In Swagger, execute **GET /api/auth/get-session** to exercise the proxy, cookies
 Stop with `docker compose down`. PostgreSQL, Prometheus and Grafana use named volumes. Development logs and traces are ephemeral. Rebuild after editing workspace manifests or changing development dependencies.
 
 See the [API authentication guide](apps/api/README.md#google-and-github-sign-in) to enable Google and GitHub sign-in.
+
+See the [test suites](tests/README.md) for integration, browser, and benchmark commands.
