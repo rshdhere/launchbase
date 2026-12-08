@@ -1,0 +1,22 @@
+{
+  "name": "@repo/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate --config=drizzle/src/drizzle.config.ts",
+    "db:migrate": "drizzle-kit migrate --config=drizzle/src/drizzle.config.ts",
+    "db:push": "drizzle-kit push --config=drizzle/src/drizzle.config.ts"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "1.0.0-rc.6",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "1.0.0-rc.6",
+    "tsx": "^4.23.15"
+  }
+}
