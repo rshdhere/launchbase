@@ -1,5 +1,13 @@
 # Launchbase
 
+With Docker Compose 2.22+ and OpenSSL installed, run this from the root of your new repository:
+
+```sh
+./start.sh
+```
+
+On first run, the script creates `.env` from `.env.example` and generates separate database and auth credentials. It builds and starts the development stack in the background. Later runs reuse your `.env`. Open the web app at http://localhost:3000.
+
 ## Optional GitHub Actions environments
 
 In your new repository, open **Actions → Set up environments → Run workflow** and run it on the default branch. GitHub creates any missing environments from the [workflow’s six environment names](.github/workflows/setup-environments.yaml). You can view them and configure secrets or protection rules under **Settings → Environments**.
@@ -8,18 +16,9 @@ To apply the Launchbase protection policy, run **Set up environments** again wit
 
 ## Compose development stack
 
-Docker Compose 2.22 or later runs the web and docs apps, Express API, PostgreSQL migrations, Swagger UI and local telemetry stack. Create a root `.env` with the following variables. Generate separate values with `openssl rand -hex 32` for the database password and auth secret. Provide a real Resend key and verified sender to exercise signup and email verification. With either Resend setting empty, the API starts in development mode and auth endpoints return 503.
+Docker Compose 2.22 or later runs the web and docs apps, Express API, PostgreSQL migrations, Swagger UI and local telemetry stack.
 
-```dotenv
-POSTGRES_PASSWORD=
-BETTER_AUTH_SECRET=
-RESEND_API_KEY=
-RESEND_FROM_EMAIL=
-```
-
-```sh
-docker compose up -d --build
-```
+To exercise signup and email verification, also set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` to a real Resend key and verified sender. With either Resend setting empty, the API starts in development mode and auth endpoints return 503.
 
 Next.js Fast Refresh picks up edits to the web and docs pages, styles, and shared UI components while Compose runs in detached mode. Both apps serve public assets directly from the checkout.
 
