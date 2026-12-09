@@ -175,6 +175,10 @@ services:
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DATE_FORMATS_FULL_DATE: "YYYY-MM-DD hh:mm:ss A"
+      GF_DATE_FORMATS_INTERVAL_SECOND: "hh:mm:ss A"
+      GF_DATE_FORMATS_INTERVAL_MINUTE: "hh:mm A"
+      GF_DATE_FORMATS_INTERVAL_HOUR: "MMM DD hh:mm A"
     volumes:
       - ./docker/dev/grafana/sources.yaml:/etc/grafana/provisioning/datasources/dev.yaml:ro
       - ./docker/dev/grafana/provider.yaml:/etc/grafana/provisioning/dashboards/dev.yaml:ro
