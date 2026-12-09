@@ -16,4 +16,4 @@ if [ ! -f .env ]; then
   trap - EXIT
 fi
 
-exec docker compose up -d --build
+printf '%s\n' 'Environment ready. To start the stack, run: docker compose up -d'

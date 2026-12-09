@@ -1,12 +1,18 @@
 # Launchbase
 
-With Docker Compose 2.22+ and OpenSSL installed, run this from the root of your new repository:
+From the repository root, run the environment setup script with OpenSSL installed:
 
 ```sh
 ./start.sh
 ```
 
-On first run, the script creates `.env` from `.env.example` and generates separate database and auth credentials. It builds and starts the development stack in the background. Later runs reuse your `.env`. Open the web app at http://localhost:3000.
+On first run, the script creates `.env` from `.env.example` and generates separate database and auth credentials. Later runs preserve your existing `.env`. When you are ready to start the stack, run this from the same directory:
+
+```sh
+docker compose up -d
+```
+
+Open the web app at http://localhost:3000.
 
 ## Optional GitHub Actions environments
 
