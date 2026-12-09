@@ -8,8 +8,47 @@
   },
   "panels": [
     {
-      "id": 4,
+      "id": 7,
       "title": "Total requests",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(http_server_request_duration_seconds_count{job=\"$service\",deployment_environment_name=\"$environment\"})",
+          "instant": true
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      },
+      "description": "Sum of the latest request counters for the selected service and environment. Includes every route and status. Counters can reset on restart or disappear when a series goes stale."
+    },
+    {
+      "id": 4,
+      "title": "Requests in range (estimate)",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -23,9 +62,9 @@
         }
       ],
       "gridPos": {
-        "x": 0,
+        "x": 6,
         "y": 0,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "fieldConfig": {
@@ -48,7 +87,7 @@
     },
     {
       "id": 5,
-      "title": "HTTP 5xx responses",
+      "title": "HTTP 5xx in range (estimate)",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -62,9 +101,9 @@
         }
       ],
       "gridPos": {
-        "x": 8,
+        "x": 12,
         "y": 0,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "fieldConfig": {
@@ -101,9 +140,9 @@
         }
       ],
       "gridPos": {
-        "x": 16,
+        "x": 18,
         "y": 0,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "fieldConfig": {

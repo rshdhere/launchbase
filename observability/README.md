@@ -10,6 +10,25 @@ See the [API log guide](logs/README.md) for field meanings, LogQL queries, and m
 
 See the [API trace guide](traces/README.md) for span fields, request timing and trace correlation.
 
+## Follow one local request
+
+With Compose running, send a session lookup through the web gateway. It works as a telemetry example even when auth returns 503.
+
+```sh
+curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:3000/api/auth/get-session
+```
+
+1. Open the [Grafana dashboard](http://localhost:3003/d/launchbase-http) and select `launchbase-api` and `dev`. After export and scraping, **Total requests** shows the latest cumulative count across routes for that service and environment. Restarts and stale series can reduce it. **Requests in range (estimate)** uses sampled counter increases over the time picker’s window.
+2. Open [Grafana Explore](http://localhost:3003/explore), choose **Loki**, switch to **Code**, and run `{service_name="launchbase-api"} | http_route="/api/auth/get-session"`. Expand the newest completion log to see the HTTP status and copy its `trace_id`.
+3. Open [Jaeger](http://localhost:16686) and enter that ID in **Trace ID**. Open the server span to inspect duration, route, and status. To browse other requests, select the service under **Search**, choose an operation and lookback, then click **Find Traces**.
+4. Open [Prometheus](http://localhost:9090) and run the expression below in Table view to see which routes and statuses contribute to the total. Check [Targets](http://localhost:9090/targets) if fresh requests never appear.
+
+```promql
+sum by (http_route, http_response_status_code) (
+  http_server_request_duration_seconds_count{job="launchbase-api",deployment_environment_name="dev"}
+)
+```
+
 ## Collector and dashboards
 
 Use the Collector Contrib distribution with [config.yaml](opentelemetry/collector/config.yaml) in the infrastructure deployment. Set `JAEGER_OTLP_ENDPOINT` to the Jaeger OTLP/HTTP origin and `LOKI_OTLP_ENDPOINT` to the Loki OTLP base URL (for example `http://loki:3100/otlp`). Use private network addresses for the receiver and scrape endpoint. For a single-node development stack, run the backends on a private container network with these configs:
