@@ -17,3 +17,8 @@ datasources:
     type: jaeger
     url: http://jaeger:16686
     access: proxy
+  - name: Tempo
+    uid: tempo
+    type: tempo
+    url: http://tempo:3200
+    access: proxy

@@ -136,13 +136,21 @@ services:
 
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.123.0
-    command: ["--config=/etc/otelcol/config.yaml"]
+    command:
+      ["--config=/etc/otelcol/config.yaml", "--config=/etc/otelcol/tempo.yaml"]
     environment:
       JAEGER_OTLP_ENDPOINT: http://jaeger:4318
       LOKI_OTLP_ENDPOINT: http://loki:3100/otlp
     volumes:
       - ./observability/opentelemetry/collector/config.yaml:/etc/otelcol/config.yaml:ro
-    depends_on: [jaeger, loki]
+      - ./observability/opentelemetry/collector/tempo.yaml:/etc/otelcol/tempo.yaml:ro
+    depends_on: [jaeger, loki, tempo]
+
+  tempo:
+    image: grafana/tempo:2.8.2
+    command: ["-config.file=/etc/tempo/dev.yaml"]
+    volumes:
+      - ./observability/traces/tempo/config.yaml:/etc/tempo/dev.yaml:ro
 
   jaeger:
     image: jaegertracing/jaeger:2.5.0
