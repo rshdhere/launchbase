@@ -68,7 +68,9 @@ services:
       retries: 12
 
   api-v2:
-    build: ./apps/api/v2
+    build:
+      context: ./apps/api/v2
+      dockerfile: ../../../docker/api/v2/Dockerfile
     environment:
       LAUNCHBASE_PRIMARY.ENV: local
       LAUNCHBASE_SERVER.PORT: "8080"
