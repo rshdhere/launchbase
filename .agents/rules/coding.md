@@ -10,6 +10,8 @@ For HTTP tracing, preserve incoming W3C trace context and name spans by method a
 
 Every Express API route file must use `<name>.routes.ts`, every API service file must use `<name>.service.ts`, and every Express middleware file must use `<name>.middleware.ts`. Apply these suffixes to both shared and feature-specific implementations. Check filenames when creating, renaming, or reviewing these files.
 
+Every agent must read and follow the [commit-message skill](../skills/commit-message/SKILL.md) whenever drafting, suggesting, editing, or submitting a Git commit message. This applies to every commit type, including amendments, even when the user only asks for a suggested message.
+
 Before every push, format the Prettier-supported files changed in the outgoing commits with `pnpm exec prettier --write <files>`. Include formatting fixes in the commits and run `pnpm exec prettier --check <files>` against the final versions. Push only after the check passes. Respect the repository’s Prettier configuration and ignore rules.
 
 Place TypeScript contracts shared across API modules in `apps/api/v1/src/types/<domain>.ts`. Use `import type` for type-only dependencies. Derive types from the owning Zod schema, database model, or library API when available. Keep implementation-only types beside their consumer and runtime validation in `src/validations/`.
