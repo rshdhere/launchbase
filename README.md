@@ -52,12 +52,4 @@ PR checks run before merge. Enable required checks in the branch rules for `main
 
 Each stage waits for the preceding rollout and its verification to succeed. Environment protection rules apply before the stage runs, so a required reviewer on production can approve the exact release that passed staging. Failed verification stops downstream jobs. A failure at the DR stage occurs after production has deployed. The DR rollout should update and verify standby capacity while production continues serving traffic.
 
-### Connect the deployment provider
-
-The template supplies the orchestration. To enable live delivery:
-
-1. Add an executable `tooling/deploy-release` for your hosting platform. The [stage workflow](.github/workflows/promote-stage.yaml) calls it with the full commit SHA and exact environment name. Make retries safe. Resolve the SHA to the same immutable release artifact at each stage, deploy it, and wait until the target reports that revision healthy before exiting successfully. Run the relevant integration or performance checks before returning success from the corresponding testing stage.
-2. Configure the target for each GitHub environment using the environment variable `DEPLOY_TARGET` and, if needed, the environment secret `DEPLOY_TOKEN`. The script receives both and `LAUNCHBASE_ENVIRONMENT`; pass the environment name into the deployed API processes for observability.
-3. Set the GitHub **repository Actions variable** `RELEASE_PROMOTION_ENABLED` to `true`. The next push to `main` starts delivery. Open **Actions → Promote release** to see the revision, active stage, approvals, and failures.
-
-A running promotion is allowed to finish. With multiple pushes during that run, GitHub concurrency can replace an older pending run with a newer one.
+The default strategy is `rolling-updates`. Each environment can also select `blue-green`, `canary`, or `recreate`. Enable shadow traffic to evaluate a candidate before rollout, or configure a feature flag to release functionality to a cohort after verification. See the [release runbook](tooling/release/README.md) for rollout sequences, provider setup, and rollback behavior.
