@@ -4,6 +4,8 @@
 
 In your new repository, open **Actions → Set up environments → Run workflow** and run it on the default branch. GitHub creates any missing environments from the [workflow’s six environment names](.github/workflows/setup-environments.yaml). You can view them and configure secrets or protection rules under **Settings → Environments**.
 
+To apply the Launchbase protection policy, run **Set up environments** again with **apply_protections** selected. Set the repository secret `ENVIRONMENT_ADMIN_TOKEN` to a repository-scoped token with **Actions: read** and **Administration: write**. Use a reviewer login with repository access (the default is the repository owner; organization-owned repositories should supply a user). The workflow adds that reviewer to both testing environments, staging, production, and DR. Testing and staging have a zero-minute timer, production waits 15 minutes, and DR waits 30 minutes. The workflow leaves dev alone. These are pre-deployment delays; rollout verification still runs inside each stage.
+
 ## Compose development stack
 
 Docker Compose 2.22 or later runs the web and docs apps, Express API, PostgreSQL migrations, Swagger UI and local telemetry stack. Create a root `.env` with the following variables. Generate separate values with `openssl rand -hex 32` for the database password and auth secret. Provide a real Resend key and verified sender to exercise signup and email verification. With either Resend setting empty, the API starts in development mode and auth endpoints return 503.
