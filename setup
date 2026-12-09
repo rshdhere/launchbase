@@ -95,6 +95,13 @@ def main():
     print(f"{name} is configured. Start the stack with: docker compose up -d")
     if any(not re.search(rf"^{key}=.+$", content, re.M) for key in ("RESEND_API_KEY", "RESEND_FROM_EMAIL")):
         print("Email signup requires Resend. Run ./setup again when you have a key and verified sender.")
+    token_name = name.upper().replace("-", "_") + "_ENVIRONMENT_ADMIN_TOKEN"
+    print(f"\nOptional GitHub environment protections for {name}")
+    print(f"Create {token_name} at https://github.com/settings/personal-access-tokens/new"
+          f"?name={token_name}&actions=read&administration=write")
+    print("Select only your project repository. Set Actions to Read-only and Administration to Read and write.")
+    print("Save the token value as the Actions repository secret ENVIRONMENT_ADMIN_TOKEN.")
+    print("Run the Set up environments workflow with apply_protections selected. See README.md for details.")
 
 
 if __name__ == "__main__":

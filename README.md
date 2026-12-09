@@ -22,7 +22,14 @@ Compose uses the repository directory name to select the stack and its database 
 
 In your new repository, open **Actions → Set up environments → Run workflow** and run it on the default branch. GitHub creates any missing environments from the [workflow’s six environment names](.github/workflows/setup-environments.yaml). You can view them and configure secrets or protection rules under **Settings → Environments**.
 
-To apply the Launchbase protection policy, run **Set up environments** again with **apply_protections** selected. Set the repository secret `ENVIRONMENT_ADMIN_TOKEN` to a repository-scoped token with **Actions: read** and **Administration: write**. Use a reviewer login with repository access (the default is the repository owner; organization-owned repositories should supply a user). The workflow adds that reviewer to both testing environments, staging, production, and DR. Testing and staging have a zero-minute timer, production waits 15 minutes, and DR waits 30 minutes. The workflow leaves dev alone. These are pre-deployment delays; rollout verification still runs inside each stage.
+To apply the Launchbase protection policy:
+
+1. Open the [fine-grained token form](https://github.com/settings/personal-access-tokens/new?name=LAUNCHBASE_ENVIRONMENT_ADMIN_TOKEN&actions=read&administration=write). Use `LAUNCHBASE_ENVIRONMENT_ADMIN_TOKEN` as the token name.
+2. Choose **Only select repositories** and select your project repository. Confirm **Actions → Read-only** and **Administration → Read and write**, then click **Generate token** and copy the value.
+3. In the repository, open **Settings → Secrets and variables → Actions → New repository secret**. Name the secret `ENVIRONMENT_ADMIN_TOKEN` and paste the generated value.
+4. Run **Set up environments** again with **apply_protections** selected. Use a reviewer login with repository access (the default is the repository owner; organization-owned repositories should supply a user).
+
+The workflow adds that reviewer to both testing environments, staging, production, and DR. Testing and staging have a zero-minute timer, production waits 15 minutes, and DR waits 30 minutes. The workflow leaves dev alone. These are pre-deployment delays; rollout verification still runs inside each stage.
 
 ## Compose development stack
 
