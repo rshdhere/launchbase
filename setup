@@ -46,6 +46,9 @@ def personalize(name):
         if b"\0" not in data:
             try:
                 source = data.decode()
+                if path == Path("compose.yaml"):
+                    # A pre-setup volume may already be initialized with the template login.
+                    source = re.sub(r"(?m)^(\s*(?:- )?)pgdata:", rf"\g<1>pgdata-{TEMPLATE_NAME}:", source)
                 if path == Path(__file__).resolve().relative_to(Path.cwd()):
                     # Clear the template marker so reruns keep the chosen project name.
                     source = source.replace(f'TEMPLATE_NAME = "{TEMPLATE_NAME}"', "TEMPLATE_NAME = None", 1)
