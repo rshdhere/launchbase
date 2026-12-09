@@ -12,6 +12,9 @@ import warnings
 from tempfile import NamedTemporaryFile
 
 
+TEMPLATE_NAME = "launchbase"
+
+
 def replace_file(path, data, mode):
     with NamedTemporaryFile(dir=path.parent, delete=False) as draft:
         try:
@@ -25,7 +28,8 @@ def replace_file(path, data, mode):
 
 def personalize(name):
     display = " ".join(word.capitalize() for word in name.split("-"))
-    forms = {"launchbase": name, "Launchbase": display, "LAUNCHBASE": name.upper().replace("-", "_")}
+    forms = {TEMPLATE_NAME: name, TEMPLATE_NAME.capitalize(): display,
+             TEMPLATE_NAME.upper(): name.upper().replace("-", "_")}
     pattern = re.compile("|".join(forms))
 
     def renamed(text):
@@ -36,12 +40,16 @@ def personalize(name):
     moves = set()
     for entry in filter(None, tracked):
         path = Path(os.fsdecode(entry))
-        if path == Path(__file__).resolve().relative_to(Path.cwd()) or path.is_symlink() or not path.is_file():
+        if path.is_symlink() or not path.is_file():
             continue
         data = path.read_bytes()
         if b"\0" not in data:
             try:
-                updated = renamed(data.decode()).encode()
+                source = data.decode()
+                if path == Path(__file__).resolve().relative_to(Path.cwd()):
+                    # Clear the template marker so reruns keep the chosen project name.
+                    source = source.replace(f'TEMPLATE_NAME = "{TEMPLATE_NAME}"', "TEMPLATE_NAME = None", 1)
+                updated = renamed(source).encode()
             except UnicodeDecodeError:
                 updated = data
             if updated != data:
@@ -77,7 +85,7 @@ def main():
     name = input(f"Project name [{current}]: ").strip() or current
     if not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", name):
         sys.exit("Use lowercase letters, numbers, and single hyphens, starting with a letter.")
-    if current != "launchbase" and name != current:
+    if current != TEMPLATE_NAME and name != current:
         sys.exit(f"This checkout is already named {current}. Run setup with that name to update email settings.")
     settings = configure_email()
     if name != current:
@@ -100,7 +108,7 @@ def main():
     print(f"Create {token_name} at https://github.com/settings/personal-access-tokens/new"
           f"?name={token_name}&actions=read&administration=write")
     print("Select only your project repository. Set Actions to Read-only and Administration to Read and write.")
-    print("Save the token value as the Actions repository secret ENVIRONMENT_ADMIN_TOKEN.")
+    print(f"Save the token value as the Actions repository secret {token_name}.")
     print("Run the Set up environments workflow with apply_protections selected. See README.md for details.")
 
 
