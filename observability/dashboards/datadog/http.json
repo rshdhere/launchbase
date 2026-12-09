@@ -8,7 +8,7 @@
         "type": "query_value",
         "requests": [
           {
-            "q": "count:http.server.request.duration{service:launchbase-api}.as_count()",
+            "q": "count:http.server.request.duration{$service,$environment}.as_count()",
             "aggregator": "sum"
           }
         ],
@@ -27,7 +27,7 @@
         "type": "query_value",
         "requests": [
           {
-            "q": "count:http.server.request.duration{service:launchbase-api,http.response.status_code:5*}.as_count()",
+            "q": "count:http.server.request.duration{$service,$environment,http.response.status_code:5*}.as_count()",
             "aggregator": "sum"
           }
         ],
@@ -46,7 +46,7 @@
         "type": "query_value",
         "requests": [
           {
-            "q": "p95:http.server.request.duration{service:launchbase-api}",
+            "q": "p95:http.server.request.duration{$service,$environment}",
             "aggregator": "last"
           }
         ],
@@ -65,7 +65,7 @@
         "type": "timeseries",
         "requests": [
           {
-            "q": "count:http.server.request.duration{service:launchbase-api} by {http.route}.as_rate()",
+            "q": "count:http.server.request.duration{$service,$environment} by {http.route}.as_rate()",
             "display_type": "line"
           }
         ]
@@ -83,7 +83,7 @@
         "type": "timeseries",
         "requests": [
           {
-            "q": "count:http.server.request.duration{service:launchbase-api,http.response.status_code:5*} by {http.route}.as_rate()",
+            "q": "count:http.server.request.duration{$service,$environment,http.response.status_code:5*} by {http.route}.as_rate()",
             "display_type": "line"
           }
         ]
@@ -101,7 +101,7 @@
         "type": "timeseries",
         "requests": [
           {
-            "q": "p95:http.server.request.duration{service:launchbase-api} by {http.route}",
+            "q": "p95:http.server.request.duration{$service,$environment} by {http.route}",
             "display_type": "line"
           }
         ]
@@ -114,5 +114,17 @@
       }
     }
   ],
-  "reflow_type": "fixed"
+  "reflow_type": "fixed",
+  "template_variables": [
+    {
+      "name": "service",
+      "prefix": "service",
+      "default": "launchbase-api"
+    },
+    {
+      "name": "environment",
+      "prefix": "env",
+      "default": "dev"
+    }
+  ]
 }

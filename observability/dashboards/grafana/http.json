@@ -18,7 +18,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum (increase(http_server_request_duration_seconds_count{job=\"$service\"}[$__range]))",
+          "expr": "sum (increase(http_server_request_duration_seconds_count{job=\"$service\",deployment_environment_name=\"$environment\"}[$__range]))",
           "instant": true
         }
       ],
@@ -57,7 +57,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum (increase(http_server_request_duration_seconds_count{job=\"$service\",http_response_status_code=~\"5..\"}[$__range]))",
+          "expr": "sum (increase(http_server_request_duration_seconds_count{job=\"$service\",deployment_environment_name=\"$environment\",http_response_status_code=~\"5..\"}[$__range]))",
           "instant": true
         }
       ],
@@ -96,7 +96,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le) (increase(http_server_request_duration_seconds_bucket{job=\"$service\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (increase(http_server_request_duration_seconds_bucket{job=\"$service\",deployment_environment_name=\"$environment\"}[$__range])))",
           "instant": true
         }
       ],
@@ -134,7 +134,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"$service\"}[$__rate_interval]))",
+          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"$service\",deployment_environment_name=\"$environment\"}[$__rate_interval]))",
           "legendFormat": "{{http_route}}"
         }
       ],
@@ -173,7 +173,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"$service\",http_response_status_code=~\"5..\"}[$__rate_interval]))",
+          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{job=\"$service\",deployment_environment_name=\"$environment\",http_response_status_code=~\"5..\"}[$__rate_interval]))",
           "legendFormat": "{{http_route}}"
         }
       ],
@@ -212,7 +212,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job=\"$service\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job=\"$service\",deployment_environment_name=\"$environment\"}[$__rate_interval])))",
           "legendFormat": "{{http_route}}"
         }
       ],
@@ -258,6 +258,16 @@
         "current": {
           "text": "launchbase-api",
           "value": "launchbase-api"
+        }
+      },
+      {
+        "name": "environment",
+        "label": "Environment",
+        "type": "custom",
+        "query": "dev,testing-I (systems-integration-testing),testing-II (performance-testing),staging/pre-production,production,disaster-recovery",
+        "current": {
+          "text": "dev",
+          "value": "dev"
         }
       }
     ]

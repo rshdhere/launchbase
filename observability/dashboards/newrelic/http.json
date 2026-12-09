@@ -19,7 +19,7 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT count(http.server.request.duration) WHERE service.name = 'launchbase-api'"
+                "query": "FROM Metric SELECT count(http.server.request.duration) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}}"
               }
             ]
           }
@@ -38,7 +38,7 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT count(http.server.request.duration) WHERE service.name = 'launchbase-api' AND numeric(http.response.status_code) >= 500 AND numeric(http.response.status_code) < 600"
+                "query": "FROM Metric SELECT count(http.server.request.duration) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}} AND numeric(http.response.status_code) >= 500 AND numeric(http.response.status_code) < 600"
               }
             ]
           }
@@ -57,7 +57,7 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT percentile(http.server.request.duration, 95) WHERE service.name = 'launchbase-api'"
+                "query": "FROM Metric SELECT percentile(http.server.request.duration, 95) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}}"
               }
             ]
           }
@@ -76,7 +76,7 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT rate(count(http.server.request.duration), 1 second) WHERE service.name = 'launchbase-api' FACET http.route TIMESERIES"
+                "query": "FROM Metric SELECT rate(count(http.server.request.duration), 1 second) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}} FACET http.route TIMESERIES"
               }
             ]
           }
@@ -95,7 +95,7 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT rate(count(http.server.request.duration), 1 second) WHERE service.name = 'launchbase-api' AND numeric(http.response.status_code) >= 500 AND numeric(http.response.status_code) < 600 FACET http.route TIMESERIES"
+                "query": "FROM Metric SELECT rate(count(http.server.request.duration), 1 second) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}} AND numeric(http.response.status_code) >= 500 AND numeric(http.response.status_code) < 600 FACET http.route TIMESERIES"
               }
             ]
           }
@@ -114,12 +114,72 @@
           "rawConfiguration": {
             "nrqlQueries": [
               {
-                "query": "FROM Metric SELECT percentile(http.server.request.duration, 95) WHERE service.name = 'launchbase-api' FACET http.route TIMESERIES"
+                "query": "FROM Metric SELECT percentile(http.server.request.duration, 95) WHERE service.name = {{service}} AND deployment.environment.name = {{environment}} FACET http.route TIMESERIES"
               }
             ]
           }
         }
       ]
+    }
+  ],
+  "variables": [
+    {
+      "name": "environment",
+      "type": "ENUM",
+      "isMultiSelection": false,
+      "items": [
+        {
+          "title": "dev",
+          "value": "dev"
+        },
+        {
+          "title": "testing-I (systems-integration-testing)",
+          "value": "testing-I (systems-integration-testing)"
+        },
+        {
+          "title": "testing-II (performance-testing)",
+          "value": "testing-II (performance-testing)"
+        },
+        {
+          "title": "staging/pre-production",
+          "value": "staging/pre-production"
+        },
+        {
+          "title": "production",
+          "value": "production"
+        },
+        {
+          "title": "disaster-recovery",
+          "value": "disaster-recovery"
+        }
+      ],
+      "defaultValues": [
+        {
+          "value": "dev"
+        }
+      ],
+      "replacementStrategy": "STRING"
+    },
+    {
+      "name": "service",
+      "type": "ENUM",
+      "isMultiSelection": false,
+      "items": [
+        {
+          "title": "launchbase-api",
+          "value": "launchbase-api"
+        },
+        {
+          "title": "launchbase-api-v2",
+          "value": "launchbase-api-v2"
+        }
+      ],
+      "defaultValues": [
+        {
+          "value": "launchbase-api"
+        }
+      ],
+      "replacementStrategy": "STRING"
     }
   ]
 }

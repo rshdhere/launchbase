@@ -44,3 +44,20 @@ OAuth starts use the route label `/api/auth/sign-in/social`. Google and GitHub c
 Requests to `http://localhost:3000/api/v2/status` pass through the gateway to Echo. The Go SDK emits OTLP/HTTP traces, a seconds-based HTTP duration histogram, and one completion log per request to the same Collector as Express. In the Grafana HTTP dashboard select `launchbase-api-v2` under **API service**. In Jaeger select the same service. In Loki use `{service_name="launchbase-api-v2"}` and inspect the trace ID. Application log messages and severity also reach Loki through the Collector. Request-scoped log entries carry the active trace context. The dev stack only needs its configured OTLP endpoint.
 
 For a local check, request the status endpoint and a missing path under `/api/v2/`. Expect 200 when PostgreSQL and Redis are available and 404 for the missing path. After export and scrape, query `http_server_request_duration_seconds_count{job="launchbase-api-v2"}` in Prometheus. The status route and the unmatched route should appear separately.
+
+## Compare deployment environments
+
+Set `LAUNCHBASE_ENVIRONMENT` on **both API processes** to the exact GitHub deployment environment name. Use the same setting for every replica. Compose defaults to `dev`; standalone exporters use `unknown` if the variable is missing. Keep the Collector endpoint appropriate for each deployment. To compare environments in one dashboard, route their telemetry to the same monitoring backends.
+
+| Environment                               | Workload                        |
+| ----------------------------------------- | ------------------------------- |
+| `dev`                                     | Development                     |
+| `testing-I (systems-integration-testing)` | Integration testing             |
+| `testing-II (performance-testing)`        | Performance testing             |
+| `staging/pre-production`                  | Pre-production                  |
+| `production`                              | Live traffic                    |
+| `disaster-recovery`                       | Recovery exercises and failover |
+
+In Grafana select **Environment** and **API service** to view request volume, errors and latency for that pair. Data appears after the selected API receives traffic and exports metrics. The selector applies to samples collected with the environment label.
+
+Both APIs attach `deployment.environment.name` to traces, metrics and logs at the resource level. Inspect that attribute in Jaeger. In Loki, use a query such as `{service_name="launchbase-api-v2"} | deployment_environment_name="staging/pre-production"` and follow the trace ID. In Prometheus the corresponding label is `deployment_environment_name`. The New Relic dashboard filters by the original attribute; in Datadog select the corresponding normalized `env` tag.

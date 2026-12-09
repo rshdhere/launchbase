@@ -31,7 +31,14 @@ func Start(ctx context.Context) (func(context.Context) error, error) {
 	if os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT") == "" {
 		return func(context.Context) error { return nil }, nil
 	}
-	res := resource.NewSchemaless(attribute.String("service.name", service))
+	environment := os.Getenv("LAUNCHBASE_ENVIRONMENT")
+	if environment == "" {
+		environment = "unknown"
+	}
+	res := resource.NewSchemaless(
+		attribute.String("service.name", service),
+		attribute.String("deployment.environment.name", environment),
+	)
 	traces, err := otlptracehttp.New(ctx)
 	if err != nil {
 		return nil, err

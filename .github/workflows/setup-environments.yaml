@@ -13,9 +13,9 @@ jobs:
       matrix:
         environment:
           - dev
-          - systems-integration-testing
-          - performance-testing
-          - staging
+          - testing-I (systems-integration-testing)
+          - testing-II (performance-testing)
+          - staging/pre-production
           - production
           - disaster-recovery
     environment: ${{ matrix.environment }}
