@@ -13,31 +13,37 @@ concurrency:
 
 jobs:
   dev:
+    name: "dev"
     if: vars.RELEASE_PROMOTION_ENABLED == 'true'
     uses: ./.github/workflows/promote-stage.yaml
     with:
       environment: "dev"
   integration:
+    name: "testing-I (systems-integration-testing)"
     needs: dev
     uses: ./.github/workflows/promote-stage.yaml
     with:
       environment: "testing-I (systems-integration-testing)"
   performance:
+    name: "testing-II (performance-testing)"
     needs: integration
     uses: ./.github/workflows/promote-stage.yaml
     with:
       environment: "testing-II (performance-testing)"
   staging:
+    name: "staging/pre-production"
     needs: performance
     uses: ./.github/workflows/promote-stage.yaml
     with:
       environment: "staging/pre-production"
   production:
+    name: "production"
     needs: staging
     uses: ./.github/workflows/promote-stage.yaml
     with:
       environment: "production"
   recovery:
+    name: "disaster-recovery"
     needs: production
     uses: ./.github/workflows/promote-stage.yaml
     with:
