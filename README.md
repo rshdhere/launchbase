@@ -14,6 +14,8 @@ docker compose up -d
 
 Open the web app at http://localhost:3000.
 
+Compose uses the repository directory name to select the stack and its database volume. If two local checkouts have the same directory name, set a distinct `COMPOSE_PROJECT_NAME` in each checkout’s `.env` before the first startup. Keep the project name and database password stable when reusing a volume.
+
 ## Optional GitHub Actions environments
 
 In your new repository, open **Actions → Set up environments → Run workflow** and run it on the default branch. GitHub creates any missing environments from the [workflow’s six environment names](.github/workflows/setup-environments.yaml). You can view them and configure secrets or protection rules under **Settings → Environments**.
