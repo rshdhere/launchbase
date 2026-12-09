@@ -1,12 +1,14 @@
 # Launchbase
 
-From the repository root, run the environment setup script with OpenSSL installed:
+From the root of a new checkout, run the interactive setup with Python 3.8+ and OpenSSL installed.
 
 ```sh
-./start.sh
+./setup
 ```
 
-On first run, the script creates `.env` from `.env.example` and generates separate database and auth credentials. Later runs preserve your existing `.env`. When you are ready to start the stack, run this from the same directory:
+Enter a project name such as `yelp`. Setup personalizes tracked project files and paths, including the Go module, Compose configuration, and Grafana dashboard. It runs `start.sh` to generate local credentials. Supply a Resend API key and verified sender for email signup, or press Enter to configure email later. The key is stored in the Git-ignored root `.env`. Rerun setup with the same name to update email settings.
+
+When you are ready to start the stack, run this from the same directory:
 
 ```sh
 docker compose up -d
