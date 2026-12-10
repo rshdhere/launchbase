@@ -84,4 +84,4 @@ Both APIs attach `deployment.environment.name` to traces, metrics and logs at th
 
 ## Alertmanager and incident.io Basic
 
-Follow the [incident.io setup and verification guide](alerts/incident-io.md) to connect Prometheus, configure Slack and on-call, and publish a status page.
+Follow the [incident.io setup and verification guide](alerts/README.md) to connect Prometheus, configure Slack and on-call, and publish a status page.

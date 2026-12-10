@@ -62,6 +62,8 @@ See the [test suites](tests/README.md) for integration, browser, and benchmark c
 
 The TypeScript API lives in `apps/api/v1` and retains its existing auth URLs. The Go service in `apps/api/v2` exposes [dependency health](http://localhost:3000/api/v2/status) and [API docs](http://localhost:3000/api/v2/docs). Compose supplies PostgreSQL, a dedicated Redis instance, and the shared OpenTelemetry Collector. See the [observability guide](observability/README.md#go-api-v2).
 
+For Alertmanager, Slack announcements, on-call paging, and status pages, follow the [incident.io setup guide](observability/alerts/README.md).
+
 ## Release promotion after a merge
 
 PR checks run before merge. Enable required checks in the branch rules for `main` if they should block merging. Once promotion is enabled, any push to `main`, including a merged PR, starts the [release workflow](.github/workflows/promote-release.yaml). It passes the same commit SHA through these GitHub environments in order:
