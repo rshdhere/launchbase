@@ -81,3 +81,7 @@ Set `LAUNCHBASE_ENVIRONMENT` on **both API processes** to the exact GitHub deplo
 In Grafana select **Environment** and **API service** to view request volume, errors and latency for that pair. Data appears after the selected API receives traffic and exports metrics. The selector applies to samples collected with the environment label.
 
 Both APIs attach `deployment.environment.name` to traces, metrics and logs at the resource level. Inspect that attribute in Jaeger. In Loki, use a query such as `{service_name="launchbase-api-v2"} | deployment_environment_name="staging/pre-production"` and follow the trace ID. In Prometheus the corresponding label is `deployment_environment_name`. The New Relic dashboard filters by the original attribute; in Datadog select the corresponding normalized `env` tag.
+
+## Alertmanager and incident.io Basic
+
+Follow the [incident.io setup and verification guide](alerts/incident-io.md) to connect Prometheus, configure Slack and on-call, and publish a status page.

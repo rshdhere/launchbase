@@ -175,8 +175,20 @@ services:
       ]
     volumes:
       - ./observability/metrics/prometheus/scrape.yaml:/etc/prometheus/dev.yaml:ro
+      - ./observability/metrics/prometheus/alerts.yaml:/etc/prometheus/alerts.yaml:ro
       - promdata:/prometheus
     ports: ["127.0.0.1:9090:9090"]
+
+  incident:
+    image: prom/alertmanager:v0.29.0
+    command:
+      - --config.file=/etc/alertmanager/config.yaml
+      - --storage.path=/alertmanager
+      - --cluster.listen-address=
+    volumes:
+      - ${ALERTMANAGER_CONFIG:-./observability/alerts/local.yaml}:/etc/alertmanager/config.yaml:ro
+      - alertmanagerdata:/alertmanager
+    ports: ["127.0.0.1:9093:9093"]
 
   grafana:
     image: grafana/grafana:11.6.0
@@ -197,4 +209,5 @@ services:
 volumes:
   pgdata:
   promdata:
+  alertmanagerdata:
   grafanadata:
