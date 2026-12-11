@@ -188,7 +188,9 @@ services:
     volumes:
       - ${ALERTMANAGER_CONFIG:-./observability/alerts/local.yaml}:/etc/alertmanager/config.yaml:ro
       - alertmanagerdata:/alertmanager
-    ports: ["127.0.0.1:9093:9093"]
+    ports:
+      - target: 9093
+        host_ip: 127.0.0.1
 
   grafana:
     image: grafana/grafana:11.6.0

@@ -106,7 +106,7 @@ docker compose up -d otel-collector prometheus incident
 docker compose ps prometheus incident otel-collector
 ```
 
-After editing receiver credentials, recreate the service to pick up the mounted file. Check readiness with `curl -fsS http://localhost:9093/-/ready`. Check that the collector scrape is healthy in [Prometheus Targets](http://localhost:9090/targets).
+After editing receiver credentials, recreate the service to pick up the mounted file. Docker assigns a free loopback port when it creates the incident container. Check readiness with `curl -fsS "http://$(docker compose port incident 9093)/-/ready"`. Check that the collector scrape is healthy in [Prometheus Targets](http://localhost:9090/targets).
 
 ## 4. Create a schedule and escalation path
 
