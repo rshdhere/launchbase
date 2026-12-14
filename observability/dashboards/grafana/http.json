@@ -303,7 +303,7 @@
         "name": "environment",
         "label": "Environment",
         "type": "custom",
-        "query": "dev,testing-I (systems-integration-testing),testing-II (performance-testing),staging/pre-production,production,disaster-recovery",
+        "query": "dev,sit,qa-testing,performance-testing,security-testing,staging,uat,pre-production,canary,prod,disaster-recovery",
         "current": {
           "text": "dev",
           "value": "dev"

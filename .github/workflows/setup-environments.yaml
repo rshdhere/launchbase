@@ -24,10 +24,15 @@ jobs:
       matrix:
         environment:
           - dev
-          - testing-I (systems-integration-testing)
-          - testing-II (performance-testing)
-          - staging/pre-production
-          - production
+          - sit
+          - qa-testing
+          - performance-testing
+          - security-testing
+          - staging
+          - uat
+          - pre-production
+          - canary
+          - prod
           - disaster-recovery
     environment: ${{ matrix.environment }}
     steps:
@@ -41,10 +46,15 @@ jobs:
       REVIEWER: ${{ inputs.reviewer || github.repository_owner }}
       POLICY: |
         {
-          "testing-I (systems-integration-testing)": 0,
-          "testing-II (performance-testing)": 0,
-          "staging/pre-production": 0,
-          "production": 15,
+          "sit": 0,
+          "qa-testing": 0,
+          "performance-testing": 0,
+          "security-testing": 0,
+          "staging": 0,
+          "uat": 0,
+          "pre-production": 0,
+          "canary": 0,
+          "prod": 15,
           "disaster-recovery": 30
         }
     steps:

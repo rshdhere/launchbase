@@ -133,20 +133,40 @@
           "value": "dev"
         },
         {
-          "title": "testing-I (systems-integration-testing)",
-          "value": "testing-I (systems-integration-testing)"
+          "title": "sit",
+          "value": "sit"
         },
         {
-          "title": "testing-II (performance-testing)",
-          "value": "testing-II (performance-testing)"
+          "title": "qa-testing",
+          "value": "qa-testing"
         },
         {
-          "title": "staging/pre-production",
-          "value": "staging/pre-production"
+          "title": "performance-testing",
+          "value": "performance-testing"
         },
         {
-          "title": "production",
-          "value": "production"
+          "title": "security-testing",
+          "value": "security-testing"
+        },
+        {
+          "title": "staging",
+          "value": "staging"
+        },
+        {
+          "title": "uat",
+          "value": "uat"
+        },
+        {
+          "title": "pre-production",
+          "value": "pre-production"
+        },
+        {
+          "title": "canary",
+          "value": "canary"
+        },
+        {
+          "title": "prod",
+          "value": "prod"
         },
         {
           "title": "disaster-recovery",

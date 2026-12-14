@@ -69,18 +69,23 @@ For a local check, request the status endpoint and a missing path under `/api/v2
 
 Set `LAUNCHBASE_ENVIRONMENT` on **both API processes** to the exact GitHub deployment environment name. Use the same setting for every replica. Compose defaults to `dev`; standalone exporters use `unknown` if the variable is missing. Keep the Collector endpoint appropriate for each deployment. To compare environments in one dashboard, route their telemetry to the same monitoring backends.
 
-| Environment                               | Workload                        |
-| ----------------------------------------- | ------------------------------- |
-| `dev`                                     | Development                     |
-| `testing-I (systems-integration-testing)` | Integration testing             |
-| `testing-II (performance-testing)`        | Performance testing             |
-| `staging/pre-production`                  | Pre-production                  |
-| `production`                              | Live traffic                    |
-| `disaster-recovery`                       | Recovery exercises and failover |
+| Environment           | Workload                        |
+| --------------------- | ------------------------------- |
+| `dev`                 | Development                     |
+| `sit`                 | Systems integration testing     |
+| `qa-testing`          | Quality assurance               |
+| `performance-testing` | Performance testing             |
+| `security-testing`    | Security testing                |
+| `staging`             | Rollout rehearsal               |
+| `uat`                 | User acceptance testing         |
+| `pre-production`      | Final production rehearsal      |
+| `canary`              | Limited traffic                 |
+| `prod`                | Live traffic                    |
+| `disaster-recovery`   | Recovery exercises and failover |
 
 In Grafana select **Environment** and **API service** to view request volume, errors and latency for that pair. Data appears after the selected API receives traffic and exports metrics. The selector applies to samples collected with the environment label.
 
-Both APIs attach `deployment.environment.name` to traces, metrics and logs at the resource level. Inspect that attribute in Jaeger. In Loki, use a query such as `{service_name="launchbase-api-v2"} | deployment_environment_name="staging/pre-production"` and follow the trace ID. In Prometheus the corresponding label is `deployment_environment_name`. The New Relic dashboard filters by the original attribute; in Datadog select the corresponding normalized `env` tag.
+Both APIs attach `deployment.environment.name` to traces, metrics and logs at the resource level. Inspect that attribute in Jaeger. In Loki, use a query such as `{service_name="launchbase-api-v2"} | deployment_environment_name="pre-production"` and follow the trace ID. In Prometheus the corresponding label is `deployment_environment_name`. The New Relic dashboard filters by the original attribute. In Datadog select the corresponding normalized `env` tag.
 
 ## Alertmanager and incident.io Basic
 

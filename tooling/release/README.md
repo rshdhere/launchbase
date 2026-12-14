@@ -1,10 +1,20 @@
 # Release runbook
 
+## Check environment names
+
+With the `infra` submodule initialized and [platform-gitops](https://github.com/rshdhere/platform-gitops) checked out alongside this repository, run the following from the repository root with Python 3 and PyYAML.
+
+```sh
+./tooling/release/check-environments.py ../platform-gitops
+```
+
+The check compares the numbered GitOps folders with every infrastructure project, both release workflows and the dashboard selectors. It runs locally without changing GitHub settings or deploying workloads.
+
 ## Deployment strategies
 
 Use the project skill [`$release-strategy`](../../.agents/skills/release-strategy/SKILL.md) to choose a rollout for a workload and identify the provider capabilities it requires.
 
-Set the Actions variable `RELEASE_STRATEGY` on each GitHub environment. Set staging to the same strategy as production to rehearse traffic changes and rollback before a live release.
+Set the Actions variable `RELEASE_STRATEGY` on each GitHub environment. Use the same strategy in `pre-production` and `prod` to rehearse traffic changes and rollback. The `canary` environment is a separate target for a small share of traffic. Its name does not select the rollout strategy.
 
 | Value                       | Rollout sequence                                                                                                                                                                                  |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -24,11 +34,17 @@ These environment Actions variables apply independently of the rollout strategy.
 
 The template supplies the orchestration. To enable live delivery:
 
-1. Implement the executable `tooling/release/release-provider` described in the provider contract for your hosting platform. The [stage workflow](../../.github/workflows/promote-stage.yaml) calls the [rollout script](deploy-release) with the full commit SHA and exact environment name. Make retries safe. Resolve the SHA to the same immutable release artifact at each stage, deploy it, and wait until the target reports that revision healthy before exiting successfully. Run the relevant integration or performance checks before returning success from the corresponding testing stage.
+1. Implement the executable `tooling/release/release-provider` described in the provider contract for your hosting platform. The [stage workflow](../../.github/workflows/promote-stage.yaml) calls the [rollout script](deploy-release) with the full commit SHA and exact environment name. Make retries safe. Resolve the SHA to the same immutable release artifact at each stage, deploy it, and wait until the target reports that revision healthy before exiting successfully. After `sit`, use separate targets for the parallel QA, performance and security checks. Each must succeed before `staging`.
 2. Configure the target for each GitHub environment using the environment variable `DEPLOY_TARGET` and, if needed, the environment secret `DEPLOY_TOKEN`. The script receives both and `LAUNCHBASE_ENVIRONMENT`; pass the environment name into the deployed API processes for observability.
 3. Set the GitHub **repository Actions variable** `RELEASE_PROMOTION_ENABLED` to `true`. The next push to `main` starts delivery. Open **Actions → Promote release** to see the revision, active stage, approvals, and failures.
 
 A running promotion is allowed to finish. With multiple pushes during that run, GitHub concurrency can replace an older pending run with a newer one.
+
+## Disaster recovery
+
+The normal release ends at `prod`. To refresh the standby, confirm that the current `main` SHA passed production verification. Open **Actions → Promote release → Run workflow** on `main` and select **update_standby**. Check the run's SHA again before approving the `disaster-recovery` job. It uses the recovery target and its own credentials. Keep live traffic on production during verification.
+
+Failover and failback require separate routing and data synchronization checks. See the [GitOps recovery guide](https://github.com/rshdhere/platform-gitops/tree/main/environments/8-disaster-recovery).
 
 ## Provider contract
 

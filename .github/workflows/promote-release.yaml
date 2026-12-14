@@ -3,48 +3,84 @@ name: Promote release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      update_standby:
+        description: I verified the main revision in production and want to update the disaster recovery standby
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: promote-main
+  group: ${{ github.event_name == 'workflow_dispatch' && 'prepare-standby' || 'promote-main' }}
   cancel-in-progress: false
 
 jobs:
   dev:
     name: "01. dev"
-    if: vars.RELEASE_PROMOTION_ENABLED == 'true'
+    if: github.event_name == 'push' && vars.RELEASE_PROMOTION_ENABLED == 'true'
     uses: ./.github/workflows/promote-stage.yaml
     with:
       environment: "dev"
-  integration:
-    name: "02. testing-I (systems-integration-testing)"
+  sit:
+    name: "02. sit"
     needs: dev
     uses: ./.github/workflows/promote-stage.yaml
     with:
-      environment: "testing-I (systems-integration-testing)"
+      environment: "sit"
+  qa:
+    name: "02.1. qa-testing"
+    needs: sit
+    uses: ./.github/workflows/promote-stage.yaml
+    with:
+      environment: "qa-testing"
   performance:
-    name: "03. testing-II (performance-testing)"
-    needs: integration
+    name: "02.2. performance-testing"
+    needs: sit
     uses: ./.github/workflows/promote-stage.yaml
     with:
-      environment: "testing-II (performance-testing)"
+      environment: "performance-testing"
+  security:
+    name: "02.3. security-testing"
+    needs: sit
+    uses: ./.github/workflows/promote-stage.yaml
+    with:
+      environment: "security-testing"
   staging:
-    name: "04. staging/pre-production"
-    needs: performance
+    name: "03. staging"
+    needs: [qa, performance, security]
     uses: ./.github/workflows/promote-stage.yaml
     with:
-      environment: "staging/pre-production"
-  production:
-    name: "05. production"
+      environment: "staging"
+  uat:
+    name: "04. uat"
     needs: staging
     uses: ./.github/workflows/promote-stage.yaml
     with:
-      environment: "production"
+      environment: "uat"
+  pre-production:
+    name: "05. pre-production"
+    needs: uat
+    uses: ./.github/workflows/promote-stage.yaml
+    with:
+      environment: "pre-production"
+  canary:
+    name: "06. canary"
+    needs: pre-production
+    uses: ./.github/workflows/promote-stage.yaml
+    with:
+      environment: "canary"
+  prod:
+    name: "07. prod"
+    needs: canary
+    uses: ./.github/workflows/promote-stage.yaml
+    with:
+      environment: "prod"
   recovery:
-    name: "06. disaster-recovery"
-    needs: production
+    name: "08. disaster-recovery"
+    if: github.event_name == 'workflow_dispatch' && inputs.update_standby && github.ref == 'refs/heads/main' && vars.RELEASE_PROMOTION_ENABLED == 'true'
     uses: ./.github/workflows/promote-stage.yaml
     with:
       environment: "disaster-recovery"
