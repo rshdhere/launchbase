@@ -17,6 +17,7 @@ func NewRouter(s *server.Server, h *handler.Handlers, services *service.Services
 	middlewares := middleware.NewMiddlewares(s)
 
 	router := echo.New()
+	router.IPExtractor = echo.ExtractIPFromRealIPHeader() // only get the ip from the API gateway because the client can spoof from the client-side headers
 
 	router.HTTPErrorHandler = middlewares.Global.GlobalErrorHandler
 
